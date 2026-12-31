@@ -1776,6 +1776,621 @@
       .icon-btn, #btn-hire { width: 34px; height: 34px; }
       .chat-dock { width: calc(100vw - 20px); }
     }
+
+    /* ======================================================================
+     * VOZ: BOTÓN MICRÓFONO Y ALTAVOZ / SILENCIAR
+     * ====================================================================== */
+    .mic-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .mic-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .mic-btn.listening {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.78);
+      color: #fecdd3;
+      animation: micPulse 1.25s ease-in-out infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0); }
+    }
+
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .speak-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .speak-btn:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .speak-btn.speaking {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Botón flotante para abrir sala fija de Finanzas y Legal */
+    .room-float-card.finance-pill {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: rgba(6, 16, 18, 0.8);
+      cursor: pointer;
+    }
+
+    .room-float-card.finance-pill:hover {
+      border-color: rgba(52, 211, 153, 0.82);
+      transform: translate(-50%, calc(-100% - 2px));
+    }
+
+    /* ======================================================================
+     * SALA FINANZAS Y LEGAL / LIBRETA PEQUEÑA (ZOOM LIQUID GLASS)
+     * ====================================================================== */
+    #modal-finances {
+      background: rgba(4, 6, 12, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 16px;
+    }
+
+    .fin-shell {
+      width: min(1220px, 100%);
+      height: min(90vh, 820px);
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(10, 14, 24, 0.92), rgba(7, 7, 12, 0.96));
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.92);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    #modal-finances.open .fin-shell {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .fin-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.09), rgba(56, 189, 248, 0.05) 55%, rgba(167, 139, 250, 0.07));
+    }
+
+    .fin-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .fin-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #6ee7b7;
+    }
+
+    .fin-title-wrap h2 {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .fin-title-wrap p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .fin-team-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .fin-agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px 5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .fin-agent-pill:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .fin-agent-av {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .fin-agent-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .fin-agent-name {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .fin-agent-st {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .fin-agent-st .sdot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .fin-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+    }
+
+    .fin-main {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .fin-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .fin-kpi {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .fin-kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .fin-kpi-val {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .fin-kpi.ingresos { border-color: rgba(16, 185, 129, 0.28); }
+    .fin-kpi.ingresos .fin-kpi-val { color: #6ee7b7; }
+    .fin-kpi.gastos { border-color: rgba(244, 63, 94, 0.28); }
+    .fin-kpi.gastos .fin-kpi-val { color: #fda4af; }
+    .fin-kpi.saldo { border-color: rgba(56, 189, 248, 0.34); background: rgba(56, 189, 248, 0.07); }
+    .fin-kpi.saldo .fin-kpi-val { color: #7dd3fc; }
+    .fin-kpi.saldo.neg .fin-kpi-val { color: #fda4af; }
+
+    .fin-kpi-sub {
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    .fin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fin-toolbar-left,
+    .fin-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .fin-filter {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 7, 15, 0.7);
+      color: var(--text);
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .fin-table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(5, 7, 13, 0.6);
+    }
+
+    .fin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 610px;
+    }
+
+    .fin-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(13, 18, 30, 0.96);
+      backdrop-filter: blur(8px);
+      text-align: left;
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .fin-table tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+      transition: background 0.14s ease;
+    }
+
+    .fin-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .fin-table tbody tr.row-highlight {
+      background: rgba(245, 158, 11, 0.09);
+    }
+
+    .fin-table td {
+      padding: 4px 6px;
+      vertical-align: middle;
+    }
+
+    .fin-cell-input,
+    .fin-cell-select {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 6px 7px;
+      outline: none;
+      transition: all 0.14s ease;
+    }
+
+    .fin-cell-input:hover,
+    .fin-cell-select:hover {
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .fin-cell-input:focus,
+    .fin-cell-select:focus {
+      background: rgba(7, 10, 20, 0.95);
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.16);
+    }
+
+    .fin-cell-input.num {
+      font-family: var(--font-mono);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .fin-cell-input.date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      color-scheme: dark;
+    }
+
+    .fin-cell-select option {
+      background: #0d1220;
+      color: #f8fafc;
+    }
+
+    .fin-type-ingreso { color: #6ee7b7; font-weight: 600; }
+    .fin-type-gasto { color: #fda4af; font-weight: 600; }
+    .fin-type-deuda { color: #fcd34d; font-weight: 600; }
+    .fin-type-prestamo { color: #c4b5fd; font-weight: 600; }
+
+    .fin-del-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fin-del-btn:hover {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.38);
+    }
+
+    /* Mini-chat lateral de Finanzas y Legal */
+    .fin-chat {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(7, 8, 15, 0.64);
+    }
+
+    .fin-chat-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fin-chat-head strong {
+      font-family: var(--font-display);
+      font-size: 13px;
+    }
+
+    .fin-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      user-select: text;
+    }
+
+    .fin-msg {
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid #34d399;
+      font-size: 12px;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+
+    .fin-msg.user {
+      align-self: flex-end;
+      max-width: 90%;
+      border-left: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.14);
+      color: #f0f9ff;
+    }
+
+    .fin-msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .fin-msg-who {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .fin-msg-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .fin-msg-actions {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fin-pending-bar {
+      margin: 0 12px 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      font-size: 10.5px;
+      color: #fde68a;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .fin-pending-bar.show { display: flex; }
+
+    .fin-chat-composer {
+      position: relative;
+      padding: 10px 12px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fin-quick-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .fin-qtag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .fin-qtag:hover {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #fff;
+    }
+
+    .fin-input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+    }
+
+    #fin-chat-input {
+      flex: 1;
+      min-height: 38px;
+      max-height: 92px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 7, 15, 0.8);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      padding: 8px 10px;
+      resize: none;
+      outline: none;
+      user-select: text;
+    }
+
+    #fin-chat-input:focus {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    #fin-ac-popup {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: calc(100% + 4px);
+      border-radius: 12px;
+      display: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    #fin-ac-popup.open { display: block; }
+
+    @media (max-width: 980px) {
+      .fin-shell {
+        height: 94vh;
+        border-radius: 18px;
+      }
+      .fin-body {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 270px;
+      }
+      .fin-main {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .fin-kpis {
+        gap: 6px;
+      }
+      .fin-kpi-val {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body class="drawer-open">
@@ -1950,6 +2565,14 @@
         aria-label="Mensaje para los agentes"
       ></textarea>
 
+      <button id="btn-mic" class="mic-btn" type="button" title="Dictar por voz (es-ES)" aria-label="Dictar mensaje por voz">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" y1="19" x2="12" y2="22" />
+        </svg>
+      </button>
+
       <button id="btn-send" class="send-btn" type="button" title="Enviar orden (Enter)">
         <svg id="send-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <line x1="22" y1="2" x2="11" y2="13" />
@@ -2111,6 +2734,135 @@
     </div>
   </div>
 
+  <!-- Sala Interactiva: Finanzas y Legal / Libreta Pequeña -->
+  <div id="modal-finances" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fin-modal-title">
+    <div class="fin-shell">
+      <div class="fin-header">
+        <div class="fin-title-wrap">
+          <div class="fin-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              <line x1="9" y1="7" x2="16" y2="7" />
+              <line x1="9" y1="11" x2="16" y2="11" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="fin-modal-title">Finanzas y Legal · Libreta Pequeña</h2>
+            <p id="fin-sync-subtitle">Tabla editable en vivo conectada a Google Sheets (pestaña Finanzas)</p>
+          </div>
+        </div>
+
+        <div id="fin-team-strip" class="fin-team-strip"></div>
+
+        <button class="icon-btn" id="btn-close-finances" type="button" title="Volver al mapa de la oficina" style="width:34px;height:34px;border-radius:10px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+
+      <div class="fin-body">
+        <section class="fin-main">
+          <div class="fin-kpis">
+            <div class="fin-kpi ingresos">
+              <div class="fin-kpi-label">Total Ingresos</div>
+              <div class="fin-kpi-val" id="fin-kpi-ingresos">$0</div>
+              <div class="fin-kpi-sub" id="fin-kpi-count">0 movimientos</div>
+            </div>
+            <div class="fin-kpi gastos">
+              <div class="fin-kpi-label">Total Gastos / Deudas</div>
+              <div class="fin-kpi-val" id="fin-kpi-gastos">$0</div>
+              <div class="fin-kpi-sub" id="fin-kpi-prestamos">Préstamos: $0</div>
+            </div>
+            <div class="fin-kpi saldo" id="fin-kpi-saldo-card">
+              <div class="fin-kpi-label">Saldo Real</div>
+              <div class="fin-kpi-val" id="fin-kpi-saldo">$0</div>
+              <div class="fin-kpi-sub">Ingresos − (Gastos + Deudas)</div>
+            </div>
+          </div>
+
+          <div class="fin-toolbar">
+            <div class="fin-toolbar-left">
+              <button type="button" class="btn btn-emerald" id="btn-fin-add" style="height:32px;font-size:12px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                <span>+ Agregar fila</span>
+              </button>
+              <button type="button" class="btn" id="btn-fin-report" style="height:32px;font-size:12px;border-color:rgba(56,189,248,0.4);color:#bae6fd;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Generar reporte</span>
+              </button>
+            </div>
+            <div class="fin-toolbar-right">
+              <select id="fin-type-filter" class="fin-filter" aria-label="Filtrar por tipo">
+                <option value="ALL">Todos los tipos</option>
+                <option value="Ingreso">Ingreso</option>
+                <option value="Gasto">Gasto</option>
+                <option value="Deuda">Deuda</option>
+                <option value="Préstamo">Préstamo</option>
+              </select>
+              <button type="button" class="icon-btn" id="btn-fin-refresh" title="Recargar desde Google Sheets" style="width:32px;height:32px;border-radius:10px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="fin-table-wrap">
+            <table class="fin-table" aria-label="Libreta editable de Finanzas">
+              <thead>
+                <tr>
+                  <th style="width:118px;">Fecha</th>
+                  <th style="min-width:155px;">Concepto</th>
+                  <th style="width:110px;">Tipo</th>
+                  <th style="width:102px;text-align:right;">Monto</th>
+                  <th style="min-width:160px;">Nota</th>
+                  <th style="width:40px;"></th>
+                </tr>
+              </thead>
+              <tbody id="fin-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="fin-chat" aria-label="Mini-chat de Finanzas y Legal">
+          <div class="fin-chat-head">
+            <div>
+              <strong>Mesa Finanzas y Legal</strong>
+              <div style="font-size:10.5px;color:var(--text-dim);">Memoria activa de cambios y notas</div>
+            </div>
+            <button type="button" class="speak-btn" id="btn-fin-stop-voice" title="Silenciar lectura en voz alta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              <span>Silenciar</span>
+            </button>
+          </div>
+
+          <div id="fin-chat-messages" class="fin-chat-messages"></div>
+
+          <div id="fin-pending-bar" class="fin-pending-bar">
+            <span id="fin-pending-text">Responde para guardar la nota...</span>
+            <button type="button" class="tiny-btn" id="btn-fin-cancel-pending" style="padding:2px 6px;">Cancelar</button>
+          </div>
+
+          <div class="fin-chat-composer">
+            <div id="fin-ac-popup" class="glass-strong">
+              <div id="fin-ac-list" class="autocomplete-list"></div>
+            </div>
+            <div class="fin-quick-tags">
+              <button type="button" class="fin-qtag" data-fin-tag="@contador">@contador</button>
+              <button type="button" class="fin-qtag" data-fin-tag="@auditor">@auditor</button>
+              <button type="button" class="fin-qtag" data-fin-tag="@abogado">@abogado</button>
+              <button type="button" class="fin-qtag" data-fin-tag="@reportero">@reportero</button>
+            </div>
+            <div class="fin-input-row">
+              <textarea id="fin-chat-input" rows="1" placeholder="Responde para guardar nota o menciona @abogado, @auditor..."></textarea>
+              <button type="button" class="send-btn" id="btn-fin-send" style="width:38px;height:38px;border-radius:11px;" title="Enviar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
   <!-- Contenedor de notificaciones -->
   <div id="toast-container" aria-live="polite"></div>
 
@@ -2125,6 +2877,8 @@
         GAS_URL: 'el_consejo_gas_url_v1',
         DEMO_ROOMS: 'el_consejo_demo_rooms_v1',
         DEMO_HISTORY: 'el_consejo_demo_history_v1',
+        DEMO_FINANCES: 'el_consejo_demo_finances_v1',
+        FIN_CHAT: 'el_consejo_fin_chat_v1',
         CHECKLIST: 'el_consejo_checklist_v1'
       };
 
@@ -2207,7 +2961,62 @@
         }
       ];
 
+      const FIXED_FINANCE_TEAM = [
+        {
+          id: 'fixed-contador',
+          sala: 'Finanzas y Legal',
+          sala_id: 'finanzas',
+          nombre: 'Contador',
+          etiqueta: '@contador',
+          rol: 'Flujo de caja, registros y saldo real',
+          system_prompt: 'Registra ingresos, gastos, deudas y calcula saldo real.',
+          color: '#34d399',
+          estado_fijo: true,
+          isFixed: true
+        },
+        {
+          id: 'fixed-auditor',
+          sala: 'Finanzas y Legal',
+          sala_id: 'finanzas',
+          nombre: 'Auditor',
+          etiqueta: '@auditor',
+          rol: 'Pagos pendientes, gastos hormiga y alertas',
+          system_prompt: 'Detecta deudas vencidas, gastos hormiga y riesgos de liquidez.',
+          color: '#f59e0b',
+          estado_fijo: true,
+          isFixed: true
+        },
+        {
+          id: 'fixed-abogado',
+          sala: 'Finanzas y Legal',
+          sala_id: 'finanzas',
+          nombre: 'Abogado',
+          etiqueta: '@abogado',
+          rol: 'Acuerdos de pago, contratos y cláusulas',
+          system_prompt: 'Redacta acuerdos sencillos (ej. sesiones @polar.iso o préstamos) y señala riesgos.',
+          color: '#a78bfa',
+          estado_fijo: true,
+          isFixed: true
+        },
+        {
+          id: 'fixed-reportero',
+          sala: 'Finanzas y Legal',
+          sala_id: 'finanzas',
+          nombre: 'Reportero',
+          etiqueta: '@reportero',
+          rol: 'Resúmenes para WhatsApp y reportes',
+          system_prompt: 'Arma resúmenes claros listos para copiar y pegar.',
+          color: '#38bdf8',
+          estado_fijo: true,
+          isFixed: true
+        }
+      ];
+
       const SVG = {
+        speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        book: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
         pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z"/></svg>',
         trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
         lock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
@@ -2228,7 +3037,7 @@
         gasUrl: localStorage.getItem(STORAGE_KEYS.GAS_URL) || '',
         connected: false,
         syncing: false,
-        modelName: 'gemini-2.5-flash',
+        modelName: 'gemini-2.5-flash-lite',
         activeTab: 'responses',
         dynamicRooms: [],
         history: [],
@@ -2247,7 +3056,26 @@
         roomLayouts: [], // geometría de salas calculada dinámicamente
         actors: new Map(), // estado visual animado de cada personaje por etiqueta
         coffeeSpots: [],
-        lastInteractionTs: Date.now()
+        lastInteractionTs: Date.now(),
+        finances: {
+          loaded: false,
+          syncing: false,
+          filter: 'ALL',
+          rows: [],
+          totals: { total_ingresos: 0, total_gastos: 0, total_deudas: 0, total_prestamos: 0, total_gastos_deudas: 0, saldo_real: 0, count: 0 },
+          teamStatus: {
+            '@contador': 'al día',
+            '@auditor': 'al día',
+            '@abogado': 'al día',
+            '@reportero': 'al día'
+          },
+          messages: safeJsonParse(localStorage.getItem(STORAGE_KEYS.FIN_CHAT), []),
+          pendingNote: null, // { id, concepto, campo, valor_anterior, valor_nuevo, nota_actual }
+          highlightedId: null
+        },
+        speakingKey: null,
+        recognition: null,
+        isListening: false
       };
 
       /* =========================================================================
@@ -2333,7 +3161,7 @@
       }
 
       function getAllAgents() {
-        const list = [FIXED_DIRECTOR, ...FIXED_COUNCIL];
+        const list = [FIXED_DIRECTOR, ...FIXED_COUNCIL, ...FIXED_FINANCE_TEAM];
         state.dynamicRooms.forEach(room => {
           (room.agentes || []).forEach(ag => list.push({ ...ag, sala: room.sala, sala_id: room.sala_id, isFixed: false }));
         });
@@ -2412,6 +3240,9 @@
           state.connected = false;
           state.dynamicRooms = safeJsonParse(localStorage.getItem(STORAGE_KEYS.DEMO_ROOMS), []);
           state.history = safeJsonParse(localStorage.getItem(STORAGE_KEYS.DEMO_HISTORY), []);
+          const savedFin = safeJsonParse(localStorage.getItem(STORAGE_KEYS.DEMO_FINANCES), null);
+          state.finances.rows = Array.isArray(savedFin) ? savedFin : getDefaultDemoFinances();
+          state.finances.totals = computeLocalFinanceTotals(state.finances.rows);
           if (state.history.length > 0 && !state.currentResponse) {
             state.currentResponse = state.history[0].respuesta;
             state.currentPrompt = state.history[0].usuario_mensaje;
@@ -2428,7 +3259,10 @@
         try {
           const data = await apiPost({ action: 'get_state' });
           state.connected = true;
-          state.modelName = data.model || 'gemini-2.5-flash';
+          state.modelName = data.model || 'gemini-2.5-flash-lite';
+          if (data.finances_summary) {
+            state.finances.totals = data.finances_summary;
+          }
           state.dynamicRooms = Array.isArray(data.dynamic_rooms)
             ? data.dynamic_rooms.map(r => ({ ...r, estado_fijo: true, room_tag: getRoomTag(r) }))
             : [];
@@ -2474,9 +3308,14 @@
 
         if (all) {
           FIXED_COUNCIL.forEach(add);
+          FIXED_FINANCE_TEAM.forEach(add);
           state.dynamicRooms.forEach(r => (r.agentes || []).forEach(a => add({ ...a, sala: r.sala })));
         } else {
           if (council) FIXED_COUNCIL.forEach(add);
+          if (unique.includes('@finanzas') || unique.includes('@legal') || unique.includes('@libreta')) {
+            FIXED_FINANCE_TEAM.forEach(add);
+          }
+          FIXED_FINANCE_TEAM.forEach(a => { if (unique.includes(normalizeTag(a.etiqueta))) add(a); });
           state.dynamicRooms.forEach(r => {
             const rt = normalizeTag(getRoomTag(r));
             const st = normalizeTag('@' + (r.sala_id || slugify(r.sala)).replace(/-/g, '_'));
@@ -2586,6 +3425,45 @@
               'Paso 1: Cerrar definición en 1 párrafo y 3 métricas clave.',
               'Paso 2: Ejecutar el prototipo mínimo y probar un caso real.',
               'Paso 3: Revisar con @fiscal y @ingeniero lo que falló y iterar.'
+            ]
+          }),
+          '@contador': () => ({
+            estado: 'al día',
+            prioridad: 'alta',
+            titular: 'Estado de caja y libreta pequeña',
+            contenido: `Saldo real en tu libreta: ${formatMoney(state.finances.totals.saldo_real)} (Ingresos ${formatMoney(state.finances.totals.total_ingresos)} | Gastos/Deudas ${formatMoney(state.finances.totals.total_gastos_deudas)}).`,
+            puntos: [
+              'Abre la sala "Finanzas y Legal" para editar cualquier fila en vivo.',
+              'Cada ajuste quedará registrado en Historial con memoria activa.'
+            ]
+          }),
+          '@auditor': () => ({
+            estado: state.finances.totals.saldo_real < 0 ? 'alerta' : 'revisando',
+            prioridad: 'alta',
+            titular: 'Control de fugas y compromisos',
+            contenido: `Revisé "${shortTopic}" junto con tus ${state.finances.rows.length} movimientos. Vigila gastos recurrentes y confirma fechas de deudas antes de comprometer nuevo efectivo.`,
+            puntos: [
+              `Gastos y deudas acumulados: ${formatMoney(state.finances.totals.total_gastos_deudas)}.`,
+              `Préstamos registrados: ${formatMoney(state.finances.totals.total_prestamos)}.`
+            ]
+          }),
+          '@abogado': () => ({
+            estado: 'listo',
+            prioridad: 'media',
+            titular: 'Borrador de cláusulas clave',
+            contenido: `Para "${shortTopic}", asegura por escrito: objeto del acuerdo, monto exacto, fecha límite de pago, entregables incluidos y penalización o reprogramación.`,
+            puntos: [
+              'Útil para sesiones de @polar.iso, anticipos o préstamos personales.',
+              'Define siempre qué ocurre si hay cancelación o retraso.'
+            ]
+          }),
+          '@reportero': () => ({
+            estado: 'listo',
+            prioridad: 'media',
+            titular: 'Resumen ejecutivo listo para compartir',
+            contenido: buildDemoFinanceReport(),
+            puntos: [
+              'Usa el botón "Generar reporte" dentro de Finanzas y Legal para copiarlo con un clic.'
             ]
           })
         };
@@ -2805,6 +3683,27 @@
             color: '#d97706',
             door: { x: -1.9, y: 2.4 },
             fixed: true
+          },
+          // 4. Sala fija: Finanzas y Legal / Libreta Pequeña (noroeste)
+          {
+            id: 'finanzas',
+            kind: 'finanzas',
+            name: 'Finanzas y Legal',
+            subtitle: 'Libreta Pequeña · 4 agentes fijos',
+            x: -6.9,
+            y: -5.4,
+            w: 5.2,
+            h: 4.1,
+            z: 0.08,
+            color: '#10b981',
+            door: { x: -1.8, y: -3.2 },
+            fixed: true,
+            seats: [
+              { x: -5.75, y: -4.15 }, // Contador
+              { x: -3.1,  y: -4.15 }, // Auditor
+              { x: -5.75, y: -2.15 }, // Abogado
+              { x: -3.1,  y: -2.15 }  // Reportero
+            ]
           }
         ];
 
@@ -2939,6 +3838,11 @@
         const councilRoom = state.roomLayouts.find(r => r.id === 'consejo');
         if (councilRoom) {
           FIXED_COUNCIL.forEach((ag, i) => syncActor(ag, councilRoom, councilRoom.seats[i]));
+        }
+
+        const finRoom = state.roomLayouts.find(r => r.id === 'finanzas');
+        if (finRoom) {
+          FIXED_FINANCE_TEAM.forEach((ag, i) => syncActor(ag, finRoom, finRoom.seats[i]));
         }
 
         state.roomLayouts.filter(r => r.kind === 'dynamic').forEach(room => {
@@ -3287,6 +4191,8 @@
           drawCouncilFurniture(room, time);
         } else if (room.kind === 'cafe') {
           drawCafeFurniture(room, time);
+        } else if (room.kind === 'finanzas') {
+          drawFinanceFurniture(room, time);
         } else {
           drawDynamicFurniture(room, time);
         }
@@ -3717,12 +4623,60 @@
       }
 
       function getStatusGlowColor(status, fallback) {
-        if (status === 'trabajando' || status === 'en reunión') return '#38bdf8';
+        if (status === 'trabajando' || status === 'en reunión' || status === 'revisando') return '#38bdf8';
         if (status === 'te necesita') return '#f59e0b';
         if (status === 'alerta') return '#f43f5e';
-        if (status === 'listo') return '#10b981';
+        if (status === 'listo' || status === 'al día') return '#10b981';
         if (status === 'cafe') return '#d97706';
         return fallback || '#94a3b8';
+      }
+
+      function drawFinanceFurniture(room, time) {
+        const { x, y, z } = room;
+        // Pantalla de libreta / flujo de caja en pared trasera
+        drawIsoPoly([
+          { x: x + 0.85, y: y + 0.05, z: z + 0.28 },
+          { x: x + 4.35, y: y + 0.05, z: z + 0.28 },
+          { x: x + 4.35, y: y + 0.05, z: z + 1.02 },
+          { x: x + 0.85, y: y + 0.05, z: z + 1.02 }
+        ], 'rgba(6, 30, 26, 0.88)', 'rgba(52, 211, 153, 0.72)', 1.25);
+
+        const sMid = isoProject(x + 2.6, y + 0.06, z + 0.66);
+        ctx.save();
+        ctx.font = '700 8.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#6ee7b7';
+        ctx.fillText('LIBRETA · ' + formatMoney(state.finances.totals.saldo_real), sMid.x, sMid.y + 3);
+        ctx.restore();
+
+        // 4 escritorios compactos (2x2) para @contador, @auditor, @abogado, @reportero
+        const desks = [
+          { dx: x + 0.85, dy: y + 1.45, col: '#34d399' },
+          { dx: x + 3.15, dy: y + 1.45, col: '#f59e0b' },
+          { dx: x + 0.85, dy: y + 3.2,  col: '#a78bfa' },
+          { dx: x + 3.15, dy: y + 3.2,  col: '#38bdf8' }
+        ];
+        desks.forEach(d => {
+          drawIsoBox(d.dx, d.dy, z, 1.15, 0.48, 0.38, {
+            top: '#17232c', left: '#0f1720', right: '#0b1018', stroke: hexToRgba(d.col, 0.42)
+          });
+          drawIsoBox(d.dx + 0.35, d.dy + 0.1, z + 0.38, 0.36, 0.07, 0.22, {
+            top: hexToRgba(d.col, 0.9), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(d.col, 0.75)
+          });
+        });
+
+        // Indicador sutil pulsante de atención si hay preguntas pendientes
+        const hasPending = Object.values(state.finances.teamStatus || {}).includes('te necesita');
+        if (hasPending) {
+          const b = isoProject(x + room.w - 0.5, y + 0.5, z + 1.05);
+          ctx.save();
+          ctx.fillStyle = '#f59e0b';
+          ctx.globalAlpha = 0.55 + Math.sin(time * 5) * 0.4;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       function renderCanvas(nowMs) {
@@ -3763,6 +4717,11 @@
         const cLink2 = isoProject(-0.55, 2.5, 0.02);
         ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
         ctx.beginPath(); ctx.moveTo(cLink1.x, cLink1.y); ctx.lineTo(cLink2.x, cLink2.y); ctx.stroke();
+
+        const fLink1 = isoProject(-1.7, -3.35, 0.06);
+        const fLink2 = isoProject(0.4, -3.35, 0.1);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.28)';
+        ctx.beginPath(); ctx.moveTo(fLink1.x, fLink1.y); ctx.lineTo(fLink2.x, fLink2.y); ctx.stroke();
         ctx.restore();
 
         // Ordenar personajes por profundidad (x + y)
@@ -3783,6 +4742,26 @@
       function syncRoomOverlaysDOM() {
         const container = $('room-overlays');
         container.innerHTML = '';
+
+        // Pill flotante para abrir la sala fija de Finanzas y Legal / Libreta Pequeña
+        const finRoom = state.roomLayouts.find(r => r.id === 'finanzas');
+        if (finRoom) {
+          const finEl = document.createElement('div');
+          finEl.className = 'room-float-card finance-pill';
+          finEl.dataset.roomId = 'finanzas';
+          finEl.innerHTML = `
+            <span class="room-float-dot" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span>
+            <span class="room-float-name">Finanzas y Legal</span>
+            <button type="button" class="room-float-btn pin is-pinned" id="btn-open-finance-pill">
+              ${SVG.book}<span>Abrir libreta</span>
+            </button>
+          `;
+          finEl.addEventListener('click', e => {
+            e.stopPropagation();
+            openFinancesRoom();
+          });
+          container.appendChild(finEl);
+        }
 
         state.roomLayouts.filter(r => r.kind === 'dynamic').forEach(room => {
           const el = document.createElement('div');
@@ -3915,7 +4894,7 @@
         let hitActor = null;
         let minDist = 42;
         state.actors.forEach(actor => {
-          const roomZ = actor.sala_id === 'director' ? 0.14 : 0;
+          const roomZ = actor.sala_id === 'director' ? 0.14 : (actor.sala_id === 'finanzas' ? 0.08 : 0);
           const sp = worldToScreen(actor.x, actor.y, roomZ + 0.55);
           const d = Math.hypot(sx - sp.x, sy - sp.y);
           if (d < minDist) {
@@ -3924,11 +4903,25 @@
           }
         });
 
+        // Si hace clic en el área de Finanzas y Legal (o en cualquiera de sus 4 agentes)
+        if (hitActor && hitActor.sala_id === 'finanzas') {
+          openFinancesRoom();
+          return;
+        }
+
         if (hitActor) {
           openAgentPopover(hitActor, sx, sy);
-        } else {
-          closeAgentPopover();
+          return;
         }
+
+        const wpt = screenToWorldXY(sx, sy);
+        const finRoom = state.roomLayouts.find(r => r.id === 'finanzas');
+        if (finRoom && wpt.x >= finRoom.x && wpt.x <= finRoom.x + finRoom.w && wpt.y >= finRoom.y && wpt.y <= finRoom.y + finRoom.h) {
+          openFinancesRoom();
+          return;
+        }
+
+        closeAgentPopover();
       }
 
       function openAgentPopover(actor, sx, sy) {
@@ -4001,7 +4994,7 @@
       function statusClass(status) {
         if (status === 'te necesita') return 'te-necesita';
         if (status === 'alerta') return 'alerta';
-        if (status === 'listo') return 'listo';
+        if (status === 'listo' || status === 'al día') return 'listo';
         if (status === 'cafe') return 'cafe';
         return 'trabajando';
       }
@@ -4019,6 +5012,10 @@
         const tags = [
           { tag: '@consejo', label: '@consejo', color: '#818cf8' },
           { tag: '@director', label: '@director', color: '#38bdf8' },
+          { tag: '@contador', label: '@contador', color: '#34d399' },
+          { tag: '@auditor', label: '@auditor', color: '#f59e0b' },
+          { tag: '@abogado', label: '@abogado', color: '#a78bfa' },
+          { tag: '@reportero', label: '@reportero', color: '#38bdf8' },
           ...FIXED_COUNCIL.map(a => ({ tag: a.etiqueta, label: a.etiqueta, color: a.color })),
           ...state.dynamicRooms.map(r => ({ tag: getRoomTag(r), label: getRoomTag(r), color: r.color || '#22d3ee' }))
         ];
@@ -4110,7 +5107,13 @@
           <div class="director-card">
             <div class="director-card-head">
               <span class="director-label">${SVG.crown}<span>Resumen del Director</span></span>
-              <span style="font-family:var(--font-mono);font-size:10px;color:#94a3b8;">${escapeHtml(formatTime(state.currentTimestamp))}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="speak-btn ${state.speakingKey === 'director-summary' ? 'speaking' : ''}" data-speak-key="director-summary" title="Escuchar o silenciar resumen del Director">
+                  ${state.speakingKey === 'director-summary' ? SVG.mute : SVG.speaker}
+                  <span>${state.speakingKey === 'director-summary' ? 'Silenciar' : 'Escuchar'}</span>
+                </button>
+                <span style="font-family:var(--font-mono);font-size:10px;color:#94a3b8;">${escapeHtml(formatTime(state.currentTimestamp))}</span>
+              </div>
             </div>
             ${state.currentPrompt ? `<div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;font-style:italic;">"${escapeHtml(state.currentPrompt)}"</div>` : ''}
             <div class="director-summary">${escapeHtml(resp.resumen_director || '')}</div>
@@ -4165,6 +5168,9 @@
               <div class="agent-card-foot">
                 <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--text-dim);text-transform:uppercase;">Prioridad: ${escapeHtml(ap.prioridad || 'media')}</span>
                 <div style="display:flex;gap:5px;">
+                  ${['@contador', '@auditor', '@abogado', '@reportero'].includes(normalizeTag(ap.etiqueta))
+                    ? `<button type="button" class="speak-btn ${state.speakingKey === 'ap-' + normalizeTag(ap.etiqueta) ? 'speaking' : ''}" data-speak-key="ap-${escapeHtml(normalizeTag(ap.etiqueta))}" data-speak-text="${escapeHtml((ap.titular || '') + '. ' + (ap.contenido || ''))}" title="Escuchar o silenciar">${state.speakingKey === 'ap-' + normalizeTag(ap.etiqueta) ? SVG.mute : SVG.speaker}</button>`
+                    : ''}
                   <button type="button" class="tiny-btn" data-locate-agent="${escapeHtml(ap.etiqueta)}">${SVG.locate}<span>Ubicar</span></button>
                   <button type="button" class="tiny-btn" data-reply-agent="${escapeHtml(ap.etiqueta)}">${SVG.at}<span>Responder</span></button>
                 </div>
@@ -4174,6 +5180,16 @@
         });
 
         container.innerHTML = html;
+
+        container.querySelectorAll('[data-speak-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.speakKey;
+            const text = key === 'director-summary'
+              ? `${resp.resumen_director || ''}. Veredicto: ${resp.veredicto || ''}`
+              : (btn.dataset.speakText || '');
+            toggleSpeak(key, text, () => renderDrawerContent());
+          });
+        });
 
         container.querySelectorAll('[data-check-key]').forEach(cb => {
           cb.addEventListener('change', () => {
@@ -4222,6 +5238,24 @@
             </div>
             <div class="room-actions-row">
               <button type="button" class="btn" data-insert-tag="@consejo">${SVG.at} Etiquetar @consejo</button>
+            </div>
+          </div>
+
+          <div class="room-list-card" style="border-color:rgba(16,185,129,0.34);">
+            <div class="room-list-head">
+              <div class="room-list-title"><span class="dot-pulse" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span>Finanzas y Legal</div>
+              <span class="state-badge listo">${SVG.lock} 4 Fijos</span>
+            </div>
+            <div class="room-members">
+              ${FIXED_FINANCE_TEAM.map(a => `
+                <button type="button" class="member-pill" data-insert-tag="${escapeHtml(a.etiqueta)}">
+                  <span style="width:6px;height:6px;border-radius:50%;background:${escapeHtml(a.color)};"></span>
+                  <span>${escapeHtml(a.nombre)} (${escapeHtml(a.etiqueta)})</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="room-actions-row">
+              <button type="button" class="btn btn-emerald" id="drawer-btn-open-fin">${SVG.book} Abrir Libreta Pequeña</button>
             </div>
           </div>
 
@@ -4276,6 +5310,8 @@
 
         const dHire = $('drawer-btn-hire');
         if (dHire) dHire.addEventListener('click', openHireModal);
+        const dOpenFin = $('drawer-btn-open-fin');
+        if (dOpenFin) dOpenFin.addEventListener('click', openFinancesRoom);
 
         container.querySelectorAll('[data-insert-tag]').forEach(btn => {
           btn.addEventListener('click', () => insertTagIntoChat(btn.dataset.insertTag));
@@ -4336,10 +5372,12 @@
         const items = [
           { tag: '@director', desc: 'Enlace Ejecutivo y Resumen Final', room: 'Director', color: '#38bdf8' },
           { tag: '@consejo', desc: 'Convocar a los 5 asesores fijos (1 llamada)', room: 'Sala Fija', color: '#818cf8' },
-          { tag: '@todos', desc: 'Convocar Consejo + todas las Mesas Técnicas', room: 'Oficina', color: '#34d399' }
+          { tag: '@finanzas', desc: 'Convocar equipo Finanzas y Legal (4 agentes)', room: 'Libreta', color: '#34d399' },
+          { tag: '@todos', desc: 'Convocar toda la oficina', room: 'Oficina', color: '#34d399' }
         ];
 
         FIXED_COUNCIL.forEach(a => items.push({ tag: a.etiqueta, desc: a.rol, room: 'El Consejo', color: a.color }));
+        FIXED_FINANCE_TEAM.forEach(a => items.push({ tag: a.etiqueta, desc: a.rol, room: 'Finanzas y Legal', color: a.color }));
 
         state.dynamicRooms.forEach(r => {
           const rt = getRoomTag(r);
@@ -4908,7 +5946,7 @@
           resBox.className = 'conn-result show ok';
           resBox.innerHTML =
             `<strong>Conexión exitosa (${ms} ms)</strong><br/>` +
-            `Hoja: ${escapeHtml(data.spreadsheet_name || 'OK')} · Modelo: <code>${escapeHtml(data.model || 'gemini-2.5-flash')}</code><br/>` +
+            `Hoja: ${escapeHtml(data.spreadsheet_name || 'OK')} · Modelo: <code>${escapeHtml(data.model || 'gemini-2.5-flash-lite')}</code><br/>` +
             `GEMINI_API_KEY: ${data.api_key_configured ? 'Configurada' : '<strong>Pendiente en Script Properties</strong>'}`;
         } catch (err) {
           resBox.className = 'conn-result show err';
@@ -5042,8 +6080,725 @@
       window.addEventListener('resize', () => fitCameraToOffice());
 
       /* =========================================================================
+       * SALA DE FINANZAS Y LEGAL / LIBRETA PEQUEÑA + MEMORIA ACTIVA
+       * ========================================================================= */
+      function formatMoney(n) {
+        const num = Math.round((Number(n) || 0) * 100) / 100;
+        const abs = Math.abs(num).toFixed(2).replace(/\.00$/, '');
+        return (num < 0 ? '-$' : '$') + abs;
+      }
+
+      function computeLocalFinanceTotals(rows) {
+        let ingresos = 0, gastos = 0, deudas = 0, prestamos = 0;
+        (rows || []).forEach(r => {
+          const m = Number(r.monto) || 0;
+          if (r.tipo === 'Ingreso') ingresos += m;
+          else if (r.tipo === 'Gasto') gastos += m;
+          else if (r.tipo === 'Deuda') deudas += m;
+          else if (r.tipo === 'Préstamo') prestamos += m;
+        });
+        const totalGastosDeudas = Math.round((gastos + deudas) * 100) / 100;
+        return {
+          total_ingresos: Math.round(ingresos * 100) / 100,
+          total_gastos: Math.round(gastos * 100) / 100,
+          total_deudas: Math.round(deudas * 100) / 100,
+          total_prestamos: Math.round(prestamos * 100) / 100,
+          total_gastos_deudas: totalGastosDeudas,
+          saldo_real: Math.round((ingresos - totalGastosDeudas) * 100) / 100,
+          count: (rows || []).length
+        };
+      }
+
+      function getDefaultDemoFinances() {
+        const today = new Date().toISOString().slice(0, 10);
+        return [
+          { id: 'demo-f1', fecha: today, concepto: 'Anticipo sesión @polar.iso', tipo: 'Ingreso', monto: 120, nota: 'Pago inicial 50%' },
+          { id: 'demo-f2', fecha: today, concepto: 'Transporte y café en locación', tipo: 'Gasto', monto: 20, nota: 'Movilidad del equipo' },
+          { id: 'demo-f3', fecha: today, concepto: 'Cuota dominio / hosting', tipo: 'Deuda', monto: 18, nota: 'Pendiente cierre de mes' }
+        ];
+      }
+
+      function saveFinanceLocalState() {
+        localStorage.setItem(STORAGE_KEYS.FIN_CHAT, JSON.stringify(state.finances.messages.slice(-40)));
+        if (isDemoMode()) {
+          localStorage.setItem(STORAGE_KEYS.DEMO_FINANCES, JSON.stringify(state.finances.rows));
+        }
+      }
+
+      function pushFinMessage(msg) {
+        state.finances.messages.push({
+          id: 'fm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          ts: new Date().toISOString(),
+          ...msg
+        });
+        if (state.finances.messages.length > 40) state.finances.messages = state.finances.messages.slice(-40);
+        saveFinanceLocalState();
+        renderFinanceChat();
+      }
+
+      function setFinanceAgentStatus(tag, status) {
+        state.finances.teamStatus[tag] = status;
+        const actor = state.actors.get(tag);
+        if (actor) {
+          actor.status = status;
+          actor.statusLabel = status === 'te necesita' ? 'Te necesita' : (status === 'revisando' ? 'Revisando' : 'Al día');
+          actor.lastActiveTs = Date.now();
+        }
+        renderFinanceTeamStrip();
+      }
+
+      async function openFinancesRoom() {
+        const finRoom = state.roomLayouts.find(r => r.id === 'finanzas');
+        if (finRoom) {
+          focusCameraOnWorld(finRoom.x + finRoom.w / 2, finRoom.y + finRoom.h / 2, 1.32);
+        }
+        // Pequeña pausa para que se aprecie la transición/zoom antes de abrir el panel Liquid Glass
+        setTimeout(() => {
+          $('modal-finances').classList.add('open');
+          renderFinanceTeamStrip();
+          renderFinanceTable();
+          renderFinanceChat();
+          loadFinances();
+        }, 210);
+      }
+
+      function closeFinancesRoom() {
+        stopSpeech();
+        $('modal-finances').classList.remove('open');
+        fitCameraToOffice();
+      }
+
+      async function loadFinances(forceToast = false) {
+        state.finances.syncing = true;
+        $('fin-sync-subtitle').textContent = isDemoMode()
+          ? 'Modo Demo local (guardado en navegador) — conecta Apps Script para Sheets real'
+          : 'Sincronizando con pestaña Finanzas en Google Sheets...';
+
+        try {
+          if (isDemoMode()) {
+            const saved = safeJsonParse(localStorage.getItem(STORAGE_KEYS.DEMO_FINANCES), null);
+            state.finances.rows = Array.isArray(saved) ? saved : getDefaultDemoFinances();
+            state.finances.totals = computeLocalFinanceTotals(state.finances.rows);
+            saveFinanceLocalState();
+          } else {
+            const data = await apiPost({ action: 'get_finances' });
+            state.finances.rows = Array.isArray(data.rows) ? data.rows : [];
+            state.finances.totals = data.totals || computeLocalFinanceTotals(state.finances.rows);
+            $('fin-sync-subtitle').textContent = 'Conectado en vivo con la pestaña Finanzas de Google Sheets';
+          }
+          state.finances.loaded = true;
+          if (!state.finances.messages.length) {
+            pushFinMessage({
+              role: 'agent',
+              tag: '@contador',
+              color: '#34d399',
+              text: 'Libreta abierta. Edita cualquier celda y llevaré el registro exacto de cambios junto con @auditor, @abogado y @reportero.'
+            });
+          }
+          if (forceToast) toast('Libreta de Finanzas actualizada', 'success', 2200);
+        } catch (err) {
+          toast(`Error al cargar Finanzas: ${err.message}`, 'error', 4600);
+          $('fin-sync-subtitle').textContent = `Error de sincronización: ${err.message}`;
+        } finally {
+          state.finances.syncing = false;
+          renderFinanceKpis();
+          renderFinanceTable();
+        }
+      }
+
+      function renderFinanceTeamStrip() {
+        const el = $('fin-team-strip');
+        if (!el) return;
+        el.innerHTML = FIXED_FINANCE_TEAM.map(ag => {
+          const st = state.finances.teamStatus[ag.etiqueta] || 'al día';
+          const dotColor = st === 'te necesita' ? '#f59e0b' : (st === 'revisando' ? '#38bdf8' : '#10b981');
+          const ini = ag.nombre.slice(0, 2).toUpperCase();
+          return `
+            <div class="fin-agent-pill" data-fin-pill-tag="${escapeHtml(ag.etiqueta)}" title="${escapeHtml(ag.rol)}">
+              <div class="fin-agent-av" style="background:${hexToRgba(ag.color, 0.22)};color:${escapeHtml(ag.color)};border:1px solid ${hexToRgba(ag.color, 0.55)};">${escapeHtml(ini)}</div>
+              <div class="fin-agent-meta">
+                <span class="fin-agent-name">${escapeHtml(ag.etiqueta)}</span>
+                <span class="fin-agent-st"><span class="sdot" style="background:${dotColor};box-shadow:0 0 6px ${dotColor};"></span>${escapeHtml(st)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('[data-fin-pill-tag]').forEach(p => {
+          p.addEventListener('click', () => {
+            const input = $('fin-chat-input');
+            const tag = p.dataset.finPillTag;
+            if (!input.value.includes(tag)) input.value = (input.value.trim() ? input.value.trim() + ' ' : '') + tag + ' ';
+            input.focus();
+          });
+        });
+      }
+
+      function renderFinanceKpis() {
+        const t = state.finances.totals || computeLocalFinanceTotals(state.finances.rows);
+        $('fin-kpi-ingresos').textContent = formatMoney(t.total_ingresos);
+        $('fin-kpi-gastos').textContent = formatMoney(t.total_gastos_deudas);
+        $('fin-kpi-saldo').textContent = formatMoney(t.saldo_real);
+        $('fin-kpi-count').textContent = `${t.count || state.finances.rows.length} movimientos`;
+        $('fin-kpi-prestamos').textContent = `Préstamos: ${formatMoney(t.total_prestamos)}`;
+        $('fin-kpi-saldo-card').classList.toggle('neg', (t.saldo_real || 0) < 0);
+      }
+
+      function renderFinanceTable() {
+        renderFinanceKpis();
+        const tbody = $('fin-table-body');
+        if (!tbody) return;
+        const filter = state.finances.filter || 'ALL';
+        const filtered = state.finances.rows.filter(r => filter === 'ALL' || r.tipo === filter);
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-dim);">No hay movimientos${filter !== 'ALL' ? ' de tipo ' + escapeHtml(filter) : ''}. Usa <strong>+ Agregar fila</strong> para empezar.</td></tr>`;
+          return;
+        }
+
+        const typeClass = tp => tp === 'Ingreso' ? 'fin-type-ingreso' : (tp === 'Deuda' ? 'fin-type-deuda' : (tp === 'Préstamo' ? 'fin-type-prestamo' : 'fin-type-gasto'));
+
+        tbody.innerHTML = filtered.map(row => `
+          <tr data-fin-id="${escapeHtml(row.id)}" class="${state.finances.highlightedId === row.id ? 'row-highlight' : ''}">
+            <td><input class="fin-cell-input date" type="date" data-field="fecha" value="${escapeHtml(row.fecha || '')}" /></td>
+            <td><input class="fin-cell-input" type="text" data-field="concepto" value="${escapeHtml(row.concepto || '')}" placeholder="Concepto..." /></td>
+            <td>
+              <select class="fin-cell-select ${typeClass(row.tipo)}" data-field="tipo">
+                ${['Ingreso', 'Gasto', 'Deuda', 'Préstamo'].map(tp => `<option value="${tp}" ${row.tipo === tp ? 'selected' : ''}>${tp}</option>`).join('')}
+              </select>
+            </td>
+            <td><input class="fin-cell-input num" type="number" step="0.01" data-field="monto" value="${escapeHtml(row.monto)}" /></td>
+            <td><input class="fin-cell-input" type="text" data-field="nota" value="${escapeHtml(row.nota || '')}" placeholder="Añadir nota..." /></td>
+            <td style="text-align:center;">
+              <button type="button" class="fin-del-btn" data-del-fin="${escapeHtml(row.id)}" title="Eliminar fila">${SVG.trash}</button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.fin-cell-input, .fin-cell-select').forEach(el => {
+          el.addEventListener('focus', () => {
+            el.dataset.prevVal = el.value;
+          });
+          const commit = () => {
+            const tr = el.closest('tr');
+            const id = tr.dataset.finId;
+            const field = el.dataset.field;
+            const prevVal = el.dataset.prevVal !== undefined ? el.dataset.prevVal : '';
+            const nextVal = el.value;
+            if (String(prevVal) === String(nextVal)) return;
+            el.dataset.prevVal = nextVal;
+            commitFinanceCellUpdate(id, field, prevVal, nextVal);
+          };
+          if (el.tagName === 'SELECT' || el.type === 'date') {
+            el.addEventListener('change', commit);
+          } else {
+            el.addEventListener('blur', commit);
+            el.addEventListener('keydown', e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                el.blur();
+              }
+            });
+          }
+        });
+
+        tbody.querySelectorAll('[data-del-fin]').forEach(btn => {
+          btn.addEventListener('click', () => deleteFinanceRow(btn.dataset.delFin));
+        });
+      }
+
+      async function addFinanceRow() {
+        const newRowData = {
+          fecha: new Date().toISOString().slice(0, 10),
+          concepto: 'Nuevo movimiento',
+          tipo: 'Gasto',
+          monto: 0,
+          nota: ''
+        };
+        setFinanceAgentStatus('@contador', 'revisando');
+
+        try {
+          if (isDemoMode()) {
+            const row = { id: 'demo-' + Date.now().toString(36), ...newRowData };
+            state.finances.rows.push(row);
+            state.finances.totals = computeLocalFinanceTotals(state.finances.rows);
+            state.finances.highlightedId = row.id;
+            saveFinanceLocalState();
+          } else {
+            const data = await apiPost({ action: 'add_finance', ...newRowData });
+            state.finances.rows = data.rows || [];
+            state.finances.totals = data.totals || computeLocalFinanceTotals(state.finances.rows);
+            if (data.row) state.finances.highlightedId = data.row.id;
+          }
+          renderFinanceTable();
+          setFinanceAgentStatus('@contador', 'al día');
+          toast('Fila añadida a Finanzas', 'success', 2000);
+        } catch (err) {
+          setFinanceAgentStatus('@contador', 'al día');
+          toast(`Error al agregar fila: ${err.message}`, 'error');
+        }
+      }
+
+      async function commitFinanceCellUpdate(id, campo, valorAnterior, valorNuevo, opts = {}) {
+        const row = state.finances.rows.find(r => r.id === id);
+        if (!row) return;
+
+        // Actualización optimista inmediata
+        const normalizedPrev = campo === 'monto' ? (Number(valorAnterior) || 0) : valorAnterior;
+        const normalizedNext = campo === 'monto' ? (Number(valorNuevo) || 0) : valorNuevo;
+        row[campo] = normalizedNext;
+        state.finances.totals = computeLocalFinanceTotals(state.finances.rows);
+        state.finances.highlightedId = id;
+        renderFinanceKpis();
+
+        setFinanceAgentStatus('@contador', 'revisando');
+        if (campo === 'monto' || campo === 'tipo') setFinanceAgentStatus('@auditor', 'revisando');
+
+        try {
+          let reaction;
+          if (isDemoMode()) {
+            await new Promise(r => setTimeout(r, 420));
+            saveFinanceLocalState();
+            if (opts.isNoteReply) {
+              reaction = {
+                mensaje: `Listo, ya anoté "${normalizedNext}" en [${row.concepto}]. La libreta queda al día.`,
+                alerta_auditor: '',
+                estado: 'al día',
+                estado_auditor: 'al día',
+                requiere_respuesta: false
+              };
+            } else {
+              const diff = campo === 'monto' ? Math.round((normalizedNext - normalizedPrev) * 100) / 100 : 0;
+              const delta = diff > 0 ? `+${formatMoney(diff)}` : (diff < 0 ? `-${formatMoney(Math.abs(diff))}` : '$0');
+              const risky = row.tipo === 'Deuda' || (row.tipo === 'Gasto' && row.monto >= 100) || state.finances.totals.saldo_real < 0;
+              reaction = {
+                mensaje: campo === 'monto'
+                  ? `Vi que ajustaste [${row.concepto}] de ${formatMoney(normalizedPrev)} a ${formatMoney(normalizedNext)} (${delta}). ¿De dónde salió esa diferencia o por qué cambió?`
+                  : `Noté que cambiaste "${campo}" en [${row.concepto}] de "${normalizedPrev}" a "${normalizedNext}". ¿Quieres dejar una nota breve explicando el motivo?`,
+                alerta_auditor: risky
+                  ? `Ojo: tus gastos/deudas suman ${formatMoney(state.finances.totals.total_gastos_deudas)} y tu saldo real está en ${formatMoney(state.finances.totals.saldo_real)}. Conviene revisar fecha de pago.`
+                  : '',
+                estado: 'te necesita',
+                estado_auditor: risky ? 'te necesita' : 'al día',
+                requiere_respuesta: true
+              };
+            }
+          } else {
+            const data = await apiPost({
+              action: 'update_finance',
+              id,
+              campo,
+              valor_anterior: normalizedPrev,
+              valor_nuevo: normalizedNext,
+              is_note_reply: !!opts.isNoteReply,
+              skip_ai: !!opts.skipAi
+            });
+            state.finances.rows = data.rows || state.finances.rows;
+            state.finances.totals = data.totals || computeLocalFinanceTotals(state.finances.rows);
+            reaction = data.reaction;
+            if (data.change && data.change.descripcion) {
+              state.history.unshift({
+                fecha: data.timestamp || new Date().toISOString(),
+                usuario_mensaje: data.change.descripcion,
+                destinatario: reaction && reaction.alerta_auditor ? '@contador @auditor' : '@contador',
+                respuesta: { resumen_director: data.change.descripcion, veredicto: (reaction && reaction.mensaje) || '', aportes: [] }
+              });
+            }
+          }
+
+          renderFinanceTable();
+          if (reaction && reaction.mensaje) {
+            setFinanceAgentStatus('@contador', reaction.estado || 'al día');
+            pushFinMessage({
+              role: 'agent',
+              tag: '@contador',
+              color: '#34d399',
+              text: reaction.mensaje
+            });
+            if (reaction.alerta_auditor) {
+              setFinanceAgentStatus('@auditor', reaction.estado_auditor || 'te necesita');
+              pushFinMessage({
+                role: 'agent',
+                tag: '@auditor',
+                color: '#f59e0b',
+                text: reaction.alerta_auditor
+              });
+            } else {
+              setFinanceAgentStatus('@auditor', 'al día');
+            }
+            if (reaction.requiere_respuesta) {
+              state.finances.pendingNote = { id, concepto: row.concepto, prevNota: row.nota || '' };
+              updateFinancePendingBar();
+            } else {
+              state.finances.pendingNote = null;
+              updateFinancePendingBar();
+            }
+          }
+        } catch (err) {
+          setFinanceAgentStatus('@contador', 'al día');
+          setFinanceAgentStatus('@auditor', 'al día');
+          toast(`Error al actualizar celda: ${err.message}`, 'error');
+        }
+      }
+
+      async function deleteFinanceRow(id) {
+        const row = state.finances.rows.find(r => r.id === id);
+        if (!row) return;
+        try {
+          if (isDemoMode()) {
+            state.finances.rows = state.finances.rows.filter(r => r.id !== id);
+            state.finances.totals = computeLocalFinanceTotals(state.finances.rows);
+            saveFinanceLocalState();
+          } else {
+            const data = await apiPost({ action: 'delete_finance', id });
+            state.finances.rows = data.rows || [];
+            state.finances.totals = data.totals || computeLocalFinanceTotals(state.finances.rows);
+          }
+          if (state.finances.pendingNote && state.finances.pendingNote.id === id) {
+            state.finances.pendingNote = null;
+            updateFinancePendingBar();
+          }
+          renderFinanceTable();
+          toast(`Eliminado: ${row.concepto}`, 'info', 2200);
+        } catch (err) {
+          toast(`Error al eliminar fila: ${err.message}`, 'error');
+        }
+      }
+
+      function updateFinancePendingBar() {
+        const bar = $('fin-pending-bar');
+        if (state.finances.pendingNote) {
+          bar.classList.add('show');
+          $('fin-pending-text').textContent = `Tu respuesta se guardará en la nota de "${state.finances.pendingNote.concepto}"`;
+        } else {
+          bar.classList.remove('show');
+        }
+      }
+
+      function buildDemoFinanceReport() {
+        const t = computeLocalFinanceTotals(state.finances.rows);
+        const lines = [
+          '*RESUMEN FINANZAS Y LEGAL*',
+          `Fecha: ${new Date().toLocaleDateString('es')}`,
+          '',
+          `Ingresos: ${formatMoney(t.total_ingresos)}`,
+          `Gastos/Deudas: ${formatMoney(t.total_gastos_deudas)}`,
+          `Préstamos: ${formatMoney(t.total_prestamos)}`,
+          `*Saldo real: ${formatMoney(t.saldo_real)}*`,
+          '',
+          'Movimientos:'
+        ];
+        state.finances.rows.forEach(r => {
+          lines.push(`- ${r.concepto} (${r.tipo}): ${formatMoney(r.monto)}${r.nota ? ' [' + r.nota + ']' : ''}`);
+        });
+        return lines.join('\n');
+      }
+
+      async function generateFinanceReport() {
+        setFinanceAgentStatus('@reportero', 'revisando');
+        const prompt = '@reportero Genera un resumen financiero limpio y corto en formato mensaje listo para copiar y pegar en WhatsApp o bloc de notas, incluyendo ingresos, gastos/deudas, préstamos, saldo real y lista breve de movimientos.';
+        try {
+          let reportText = '';
+          if (isDemoMode()) {
+            await new Promise(r => setTimeout(r, 450));
+            reportText = buildDemoFinanceReport();
+          } else {
+            const data = await apiPost({ action: 'chat', message: prompt, recipient: '@reportero' });
+            const ap = data.respuesta && data.respuesta.aportes && data.respuesta.aportes[0];
+            reportText = (ap && ap.contenido) || (data.respuesta && data.respuesta.resumen_director) || buildDemoFinanceReport();
+          }
+          pushFinMessage({
+            role: 'agent',
+            tag: '@reportero',
+            color: '#38bdf8',
+            text: reportText,
+            copyable: true
+          });
+          setFinanceAgentStatus('@reportero', 'al día');
+        } catch (err) {
+          setFinanceAgentStatus('@reportero', 'al día');
+          toast(`No se pudo generar el reporte: ${err.message}`, 'error');
+        }
+      }
+
+      async function sendFinanceMiniChat() {
+        const input = $('fin-chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        input.style.height = 'auto';
+        $('fin-ac-popup').classList.remove('open');
+
+        pushFinMessage({ role: 'user', text });
+
+        const mentionsTeam = /@(contador|auditor|abogado|reportero|finanzas|legal)\b/i.test(text);
+
+        // Si hay una pregunta de cambio pendiente y no se menciona otro especialista, guardar como nota real en Sheets
+        if (state.finances.pendingNote && !mentionsTeam) {
+          const target = state.finances.pendingNote;
+          const nextNota = target.prevNota ? `${target.prevNota} | ${text}` : text;
+          await commitFinanceCellUpdate(target.id, 'nota', target.prevNota, nextNota, { isNoteReply: true });
+          return;
+        }
+
+        // Si pregunta directamente a @contador, @auditor, @abogado o @reportero
+        const finalMsg = mentionsTeam ? text : `@contador ${text}`;
+        const matches = (finalMsg.toLowerCase().match(/@(contador|auditor|abogado|reportero)/g) || ['@contador']);
+        matches.forEach(tg => setFinanceAgentStatus(tg, 'revisando'));
+
+        try {
+          if (isDemoMode()) {
+            await new Promise(r => setTimeout(r, 550));
+            const res = resolveRecipientsLocal(finalMsg);
+            const demo = await simulateDemoChat(finalMsg, res);
+            (demo.aportes || []).forEach(ap => {
+              pushFinMessage({
+                role: 'agent',
+                tag: ap.etiqueta,
+                color: ap.color,
+                text: `${ap.titular}\n${ap.contenido}`,
+                copyable: ap.etiqueta === '@reportero' || ap.etiqueta === '@abogado'
+              });
+              setFinanceAgentStatus(ap.etiqueta, 'al día');
+            });
+          } else {
+            const data = await apiPost({ action: 'chat', message: finalMsg, recipient: matches.join(' ') });
+            const aportes = (data.respuesta && data.respuesta.aportes) || [];
+            aportes.forEach(ap => {
+              pushFinMessage({
+                role: 'agent',
+                tag: ap.etiqueta,
+                color: ap.color,
+                text: `${ap.contenido}${ap.puntos && ap.puntos.length ? '\n• ' + ap.puntos.join('\n• ') : ''}`,
+                copyable: ap.etiqueta === '@reportero' || ap.etiqueta === '@abogado'
+              });
+              setFinanceAgentStatus(ap.etiqueta, 'al día');
+            });
+          }
+        } catch (err) {
+          matches.forEach(tg => setFinanceAgentStatus(tg, 'al día'));
+          toast(`Error en mini-chat: ${err.message}`, 'error');
+        }
+      }
+
+      function renderFinanceChat() {
+        const box = $('fin-chat-messages');
+        if (!box) return;
+        box.innerHTML = state.finances.messages.map(m => {
+          if (m.role === 'user') {
+            return `<div class="fin-msg user"><div class="fin-msg-body">${escapeHtml(m.text)}</div></div>`;
+          }
+          const speakKey = 'fm-' + m.id;
+          const isSpeaking = state.speakingKey === speakKey;
+          return `
+            <div class="fin-msg" style="border-left-color:${escapeHtml(m.color || '#34d399')};">
+              <div class="fin-msg-head">
+                <span class="fin-msg-who" style="color:${escapeHtml(m.color || '#34d399')};">${escapeHtml(m.tag || '@contador')}</span>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  ${m.copyable ? `<button type="button" class="tiny-btn" data-copy-fm="${escapeHtml(m.id)}">${SVG.copy}<span>Copiar</span></button>` : ''}
+                  <button type="button" class="speak-btn ${isSpeaking ? 'speaking' : ''}" data-speak-fm="${escapeHtml(m.id)}" title="Escuchar o silenciar">
+                    ${isSpeaking ? SVG.mute : SVG.speaker}
+                  </button>
+                </div>
+              </div>
+              <div class="fin-msg-body">${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+
+        box.querySelectorAll('[data-copy-fm]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const msg = state.finances.messages.find(x => x.id === btn.dataset.copyFm);
+            if (!msg) return;
+            navigator.clipboard.writeText(msg.text).then(() => toast('Reporte copiado al portapapeles', 'success', 2000));
+          });
+        });
+        box.querySelectorAll('[data-speak-fm]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const msg = state.finances.messages.find(x => x.id === btn.dataset.speakFm);
+            if (!msg) return;
+            toggleSpeak('fm-' + msg.id, msg.text, () => renderFinanceChat());
+          });
+        });
+      }
+
+      /* Autocompletado del mini-chat para @contador, @auditor, @abogado, @reportero */
+      function updateFinAutocomplete() {
+        const input = $('fin-chat-input');
+        const popup = $('fin-ac-popup');
+        const list = $('fin-ac-list');
+        const pos = input.selectionStart;
+        const match = input.value.slice(0, pos).match(/(^|\s)(@[a-z0-9_]*)$/i);
+        if (!match) {
+          popup.classList.remove('open');
+          return;
+        }
+        const q = match[2].slice(1).toLowerCase();
+        const items = FIXED_FINANCE_TEAM.filter(a => a.etiqueta.slice(1).includes(q) || a.nombre.toLowerCase().includes(q));
+        if (!items.length) {
+          popup.classList.remove('open');
+          return;
+        }
+        list.innerHTML = items.map(a => `
+          <div class="ac-item" data-fin-ac="${escapeHtml(a.etiqueta)}">
+            <div class="ac-left">
+              <div class="ac-dot" style="background:${hexToRgba(a.color, 0.2)};color:${escapeHtml(a.color)};">@</div>
+              <div>
+                <div class="ac-tag">${escapeHtml(a.etiqueta)}</div>
+                <div class="ac-desc">${escapeHtml(a.rol)}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        popup.classList.add('open');
+        list.querySelectorAll('[data-fin-ac]').forEach(el => {
+          el.addEventListener('mousedown', e => {
+            e.preventDefault();
+            const start = pos - match[2].length;
+            input.value = input.value.slice(0, start) + el.dataset.finAc + ' ' + input.value.slice(pos);
+            popup.classList.remove('open');
+            input.focus();
+          });
+        });
+      }
+
+      /* =========================================================================
+       * SOPORTE DE VOZ NATIVO (WEB SPEECH API — STT & TTS SIN CUOTA)
+       * ========================================================================= */
+      function toggleSpeechRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const btn = $('btn-mic');
+        if (!SpeechRec) {
+          toast('Tu navegador no soporta dictado por voz (Web Speech API).', 'error', 4000);
+          return;
+        }
+
+        if (state.isListening && state.recognition) {
+          state.recognition.stop();
+          return;
+        }
+
+        const rec = new SpeechRec();
+        rec.lang = 'es-ES';
+        rec.interimResults = true;
+        rec.continuous = false;
+        const baseText = chatInput.value.trim() ? chatInput.value.trim() + ' ' : '';
+
+        rec.onstart = () => {
+          state.isListening = true;
+          btn.classList.add('listening');
+          toast('Escuchando... revisa el texto antes de enviar.', 'info', 2200);
+        };
+
+        rec.onresult = event => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          chatInput.value = baseText + transcript;
+          autoResizeTextarea();
+        };
+
+        rec.onerror = event => {
+          if (event.error !== 'no-speech') {
+            toast(`Error de micrófono: ${event.error}`, 'error', 3000);
+          }
+        };
+
+        rec.onend = () => {
+          state.isListening = false;
+          btn.classList.remove('listening');
+          chatInput.focus();
+        };
+
+        state.recognition = rec;
+        rec.start();
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        state.speakingKey = null;
+      }
+
+      function toggleSpeak(key, text, onStateChange) {
+        if (!('speechSynthesis' in window)) {
+          toast('Tu navegador no soporta lectura en voz alta.', 'error', 3000);
+          return;
+        }
+        if (state.speakingKey === key) {
+          stopSpeech();
+          if (onStateChange) onStateChange();
+          return;
+        }
+        stopSpeech();
+        const cleanText = String(text || '').replace(/[*_`#]+/g, '').trim();
+        if (!cleanText) return;
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = 'es-ES';
+        utter.rate = 1.02;
+        const voices = window.speechSynthesis.getVoices();
+        const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+        if (esVoice) utter.voice = esVoice;
+
+        state.speakingKey = key;
+        utter.onend = () => {
+          if (state.speakingKey === key) state.speakingKey = null;
+          if (onStateChange) onStateChange();
+        };
+        utter.onerror = () => {
+          if (state.speakingKey === key) state.speakingKey = null;
+          if (onStateChange) onStateChange();
+        };
+        if (onStateChange) onStateChange();
+        window.speechSynthesis.speak(utter);
+      }
+
+      /* =========================================================================
        * BUCLE PRINCIPAL DE ANIMACIÓN & ARRANQUE
        * ========================================================================= */
+      $('btn-mic').addEventListener('click', toggleSpeechRecognition);
+      $('btn-close-finances').addEventListener('click', closeFinancesRoom);
+      $('modal-finances').addEventListener('click', e => {
+        if (e.target === $('modal-finances')) closeFinancesRoom();
+      });
+      $('btn-fin-add').addEventListener('click', addFinanceRow);
+      $('btn-fin-report').addEventListener('click', generateFinanceReport);
+      $('btn-fin-refresh').addEventListener('click', () => loadFinances(true));
+      $('fin-type-filter').addEventListener('change', e => {
+        state.finances.filter = e.target.value;
+        renderFinanceTable();
+      });
+      $('btn-fin-send').addEventListener('click', sendFinanceMiniChat);
+      $('btn-fin-stop-voice').addEventListener('click', () => {
+        stopSpeech();
+        renderFinanceChat();
+      });
+      $('btn-fin-cancel-pending').addEventListener('click', () => {
+        state.finances.pendingNote = null;
+        updateFinancePendingBar();
+      });
+      $('fin-chat-input').addEventListener('input', e => {
+        e.target.style.height = 'auto';
+        e.target.style.height = Math.min(92, e.target.scrollHeight) + 'px';
+        updateFinAutocomplete();
+      });
+      $('fin-chat-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendFinanceMiniChat();
+        }
+      });
+      document.querySelectorAll('[data-fin-tag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = $('fin-chat-input');
+          const tg = btn.dataset.finTag;
+          if (!inp.value.includes(tg)) inp.value = (inp.value.trim() ? inp.value.trim() + ' ' : '') + tg + ' ';
+          inp.focus();
+        });
+      });
       let lastFrame = performance.now();
       function tick(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
