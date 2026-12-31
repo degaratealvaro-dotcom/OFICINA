@@ -140,9 +140,30 @@
     }
 
     #office-canvas {
+      position: relative;
+      z-index: 2;
       display: block;
       width: 100%;
       height: 100%;
+    }
+
+    /* Capa SVG de pasillos arquitectónicos dinámicos (debajo del canvas) */
+    #corridors-svg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .corridor-dash {
+      animation: corridorFlow 2.6s linear infinite;
+    }
+
+    @keyframes corridorFlow {
+      to { stroke-dashoffset: -28; }
     }
 
     /* Capa de controles flotantes sobre salas dinámicas */
@@ -268,11 +289,13 @@
       height: var(--topbar-h);
       z-index: 20;
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 0 14px;
+      gap: 8px;
+      padding: 0 12px;
       border-radius: 20px;
+      overflow: hidden;
       transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -283,8 +306,74 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .brand-text {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    #hud-compact-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions > * {
+      flex-shrink: 0;
+    }
+
+    /* Compactar automáticamente cuando el panel lateral está abierto */
+    body.drawer-open .brand-text p { display: none; }
+    body.drawer-open .hud-stats { display: none; }
+    body.drawer-open #hud-compact-badge { display: inline-flex; }
+
+    @media (max-width: 1460px) {
+      body.drawer-open .btn-top-label,
+      body.drawer-open .btn-hire-label,
+      body.drawer-open .status-pill .status-text { display: none; }
+      body.drawer-open #btn-recall-all,
+      body.drawer-open #btn-edit-plan,
+      body.drawer-open #btn-hire { width: 36px; padding: 0; }
+      body.drawer-open .status-pill { padding: 0 9px; }
+    }
+
+    @media (max-width: 1220px) {
+      .brand-text p { display: none; }
+      .hud-stats { display: none; }
+      #hud-compact-badge { display: inline-flex; }
+    }
+
+    @media (max-width: 1080px) {
+      .btn-top-label { display: none; }
+      #btn-recall-all, #btn-edit-plan { width: 36px; padding: 0; }
     }
 
     .brand-mark {
@@ -367,10 +456,8 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .topbar-actions-legacy-skip {
+      display: none;
     }
 
     .status-pill {
@@ -1223,16 +1310,58 @@
       width: min(740px, calc(100vw - var(--drawer-w) - 44px));
     }
 
-    .quick-tags {
+    .quick-tags-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quick-tags,
+    .quick-subtags {
       display: flex;
       align-items: center;
       gap: 6px;
       overflow-x: auto;
-      padding: 2px 2px 0;
+      padding: 2px 2px 3px;
       scrollbar-width: none;
+      cursor: grab;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .quick-tags::-webkit-scrollbar { display: none; }
+    .quick-tags.dragging-scroll,
+    .quick-subtags.dragging-scroll {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .quick-tags::-webkit-scrollbar,
+    .quick-subtags::-webkit-scrollbar { display: none; }
+
+    .quick-subtags {
+      display: none;
+      padding: 5px 8px;
+      border-radius: 14px;
+      background: rgba(9, 13, 25, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .quick-subtags.open { display: flex; }
+
+    .tag-chip.room-group {
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .tag-chip.room-group.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.62);
+      color: #f8fafc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
 
     .tag-chip {
       flex-shrink: 0;
@@ -2639,6 +2768,7 @@
 
   <!-- Escenario isométrico 2.5D -->
   <div id="office-viewport" aria-label="Mapa isométrico de la Oficina Virtual El Consejo">
+    <svg id="corridors-svg" aria-hidden="true"></svg>
     <canvas id="office-canvas"></canvas>
   </div>
 
@@ -2690,6 +2820,11 @@
         <span>Mesas</span>
         <strong id="hud-rooms-count">0</strong>
       </div>
+    </div>
+
+    <div id="hud-compact-badge" title="Agentes activos · En café · Mesas dinámicas">
+      <span class="dot-pulse" style="width:6px;height:6px;"></span>
+      <span id="hud-compact-text">10 · 0</span>
     </div>
 
     <div class="topbar-actions">
@@ -2809,7 +2944,10 @@
 
   <!-- Barra de chat fija inferior con autocompletado @ -->
   <div class="chat-dock">
-    <div id="quick-tags" class="quick-tags" aria-label="Etiquetas rápidas"></div>
+    <div class="quick-tags-wrap">
+      <div id="quick-subtags" class="quick-subtags" aria-label="Trabajadores de la sala seleccionada"></div>
+      <div id="quick-tags" class="quick-tags" aria-label="Salas y mesas"></div>
+    </div>
     <div class="chat-box glass-strong">
       <div id="autocomplete-popup" class="glass-strong" role="listbox" aria-label="Sugerencias de etiquetas">
         <div class="autocomplete-header">
@@ -3385,7 +3523,9 @@
         showDebateThoughts: false,
         meetingDebate: null,
         activeUniversalRoomId: null,
-        coffeePausedUntilAllCalled: false
+        coffeePausedUntilAllCalled: false,
+        activeTagGroupId: null,
+        corridorHub: { x: -1.3, y: 1.5 }
       };
 
       /* =========================================================================
@@ -4386,17 +4526,129 @@
       }
 
       /* Navegación con waypoints entre escritorio/sala y Zona de Café */
-      function sendActorTo(actor, destX, destY, useHallway = true) {
-        const pts = [];
-        if (useHallway && Math.hypot(actor.x - destX, actor.y - destY) > 3.2) {
-          if (actor.homeDoor && actor.status !== 'cafe') {
-            pts.push({ x: actor.homeDoor.x, y: actor.homeDoor.y });
-          }
-          // Pasillo central seguro frente a la puerta de El Consejo
-          pts.push({ x: -1.1, y: 2.3 });
+      function getRoomContainingPoint(wx, wy) {
+        return state.roomLayouts.find(rm =>
+          wx >= rm.x - 0.15 && wx <= rm.x + rm.w + 0.15 &&
+          wy >= rm.y - 0.15 && wy <= rm.y + rm.h + 0.15
+        ) || null;
+      }
+
+      function computeCorridorHub() {
+        const rooms = state.roomLayouts;
+        if (!rooms.length) return { x: -1.3, y: 1.5 };
+        // Nodo central calculado dinámicamente entre las salas fijas principales
+        const anchorIds = ['director', 'consejo', 'finanzas', 'cafe', 'reuniones'];
+        const anchors = rooms.filter(r => anchorIds.includes(r.id));
+        const list = anchors.length ? anchors : rooms;
+        let sx = 0, sy = 0;
+        list.forEach(r => { sx += r.x + r.w / 2; sy += r.y + r.h / 2; });
+        return {
+          x: Math.round((sx / list.length) * 100) / 100,
+          y: Math.round((sy / list.length) * 100) / 100
+        };
+      }
+
+      function computeDoorFacingHub(room, hub) {
+        const cx = room.x + room.w / 2;
+        const cy = room.y + room.h / 2;
+        const candidates = [
+          { x: cx, y: room.y },               // norte
+          { x: cx, y: room.y + room.h },      // sur
+          { x: room.x, y: cy },               // oeste
+          { x: room.x + room.w, y: cy }       // este
+        ];
+        let best = candidates[0];
+        let bestDist = Infinity;
+        candidates.forEach(c => {
+          const d = Math.hypot(c.x - hub.x, c.y - hub.y);
+          if (d < bestDist) { bestDist = d; best = c; }
+        });
+        return best;
+      }
+
+      function updateCorridors() {
+        const svg = $('corridors-svg');
+        if (!svg || !state.roomLayouts.length) return;
+
+        const hub = computeCorridorHub();
+        state.corridorHub = hub;
+
+        // Actualizar el punto de puerta dinámico de cada sala según su {x, y, w, h}
+        state.roomLayouts.forEach(rm => {
+          rm.door = computeDoorFacingHub(rm, hub);
+        });
+
+        const hubScr = worldToScreen(hub.x, hub.y, 0.01);
+        const bandW = Math.max(8, Math.round(18 * camera.zoom));
+        const innerW = Math.max(1.2, 2.1 * camera.zoom);
+
+        const parts = [];
+        state.roomLayouts.forEach(rm => {
+          const dScr = worldToScreen(rm.door.x, rm.door.y, 0.01);
+          const col = rm.color || '#38bdf8';
+          // Ruta arquitectónica en ángulo limpio (puerta -> codo -> hub)
+          const elbowWorld = Math.abs(rm.door.x - hub.x) > Math.abs(rm.door.y - hub.y)
+            ? { x: rm.door.x, y: hub.y }
+            : { x: hub.x, y: rm.door.y };
+          const eScr = worldToScreen(elbowWorld.x, elbowWorld.y, 0.01);
+          const dAttr = `M ${dScr.x.toFixed(1)} ${dScr.y.toFixed(1)} L ${eScr.x.toFixed(1)} ${eScr.y.toFixed(1)} L ${hubScr.x.toFixed(1)} ${hubScr.y.toFixed(1)}`;
+
+          parts.push(
+            `<path d="${dAttr}" fill="none" stroke="${hexToRgba(col, 0.14)}" stroke-width="${bandW}" stroke-linecap="round" stroke-linejoin="round"/>`,
+            `<path d="${dAttr}" fill="none" stroke="${hexToRgba(col, 0.34)}" stroke-width="${bandW + 2}" stroke-linecap="round" stroke-linejoin="round" opacity="0.26"/>`,
+            `<path d="${dAttr}" fill="none" stroke="${hexToRgba(col, 0.72)}" stroke-width="${innerW}" stroke-dasharray="6 8" stroke-linecap="round" stroke-linejoin="round" class="corridor-dash"/>`,
+            `<circle cx="${dScr.x.toFixed(1)}" cy="${dScr.y.toFixed(1)}" r="${Math.max(3, 4.5 * camera.zoom)}" fill="${col}" opacity="0.78"/>`
+          );
+        });
+
+        // Nodo central del pasillo
+        const hr = Math.max(8, 16 * camera.zoom);
+        parts.push(
+          `<circle cx="${hubScr.x.toFixed(1)}" cy="${hubScr.y.toFixed(1)}" r="${hr}" fill="rgba(14,22,40,0.85)" stroke="rgba(56,189,248,0.55)" stroke-width="1.6"/>`,
+          `<circle cx="${hubScr.x.toFixed(1)}" cy="${hubScr.y.toFixed(1)}" r="${Math.max(3, 5 * camera.zoom)}" fill="#38bdf8" opacity="0.9"/>`
+        );
+
+        svg.innerHTML = parts.join('');
+      }
+
+      function buildCorridorPath(fromX, fromY, fromRoomId, toX, toY, toRoomId) {
+        const hub = state.corridorHub || computeCorridorHub();
+        const fromRm = (fromRoomId && state.roomLayouts.find(r => r.id === fromRoomId)) || getRoomContainingPoint(fromX, fromY);
+        const toRm = (toRoomId && state.roomLayouts.find(r => r.id === toRoomId)) || getRoomContainingPoint(toX, toY);
+
+        const raw = [];
+        if (fromRm && toRm && fromRm.id === toRm.id) {
+          raw.push({ x: toX, y: toY });
+          return raw;
         }
-        pts.push({ x: destX, y: destY });
-        actor.waypoints = pts;
+        if (fromRm && fromRm.door) {
+          raw.push({ x: fromRm.door.x, y: fromRm.door.y });
+        }
+        raw.push({ x: hub.x, y: hub.y });
+        if (toRm && toRm.door) {
+          raw.push({ x: toRm.door.x, y: toRm.door.y });
+        }
+        raw.push({ x: toX, y: toY });
+
+        // Deduplicar puntos muy cercanos
+        const out = [];
+        raw.forEach(p => {
+          const last = out[out.length - 1];
+          if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 0.14) {
+            out.push(p);
+          }
+        });
+        return out;
+      }
+
+      function sendActorTo(actor, destX, destY, useHallway = true, targetRoomId = null) {
+        if (!useHallway) {
+          actor.waypoints = [{ x: destX, y: destY }];
+          return;
+        }
+        const fromRoomId = actor.currentRoomId || (getRoomContainingPoint(actor.x, actor.y)?.id) || actor.sala_id;
+        actor.waypoints = buildCorridorPath(actor.x, actor.y, fromRoomId, destX, destY, targetRoomId || actor.sala_id);
+        actor.pendingRoomId = targetRoomId || actor.sala_id;
       }
 
       function sendActorToCoffee(actor) {
@@ -4414,7 +4666,7 @@
         actor.coffeeEnteredAt = null;
         actor.status = 'cafe';
         actor.statusLabel = 'Café / Descanso';
-        sendActorTo(actor, spot.x, spot.y, true);
+        sendActorTo(actor, spot.x, spot.y, true, 'cafe');
         updateHudCounts();
       }
 
@@ -4425,7 +4677,7 @@
         actor.statusLabel = label;
         actor.lastActiveTs = Date.now();
         actor.pulse = 1;
-        sendActorTo(actor, actor.homeX, actor.homeY, Math.hypot(actor.x - actor.homeX, actor.y - actor.homeY) > 2.2);
+        sendActorTo(actor, actor.homeX, actor.homeY, true, actor.sala_id);
         updateHudCounts();
       }
 
@@ -4441,7 +4693,7 @@
             actor.status = 'en reunión';
             actor.statusLabel = 'En reunión';
             actor.lastActiveTs = Date.now();
-            sendActorTo(actor, seat.x, seat.y, false);
+            sendActorTo(actor, seat.x, seat.y, true, 'reuniones');
           }
         });
       }
@@ -4496,7 +4748,11 @@
               if (Math.abs(screenDir) > 0.02) actor.facing = screenDir >= 0 ? 1 : -1;
             }
           } else {
-            // Al llegar al asiento, mirar suavemente al centro
+            // Al llegar al destino, registrar la sala actual
+            if (actor.pendingRoomId) {
+              actor.currentRoomId = actor.pendingRoomId;
+              actor.pendingRoomId = null;
+            }
             actor.walkPhase *= 0.85;
             // Temporizador máximo de 60 segundos en la Zona de Café
             if (actor.status === 'cafe') {
@@ -4527,6 +4783,10 @@
         const coffeeHud = $('hud-coffee-count');
         if (coffeeHud && coffeeHud.textContent !== String(coffeeCount)) {
           coffeeHud.textContent = String(coffeeCount);
+        }
+        const compactBadge = $('hud-compact-text');
+        if (compactBadge) {
+          compactBadge.textContent = `${getAllAgents().length} · ${coffeeCount}`;
         }
       }
 
@@ -4998,42 +5258,63 @@
         if (!state.activeBeams.length) return;
         const director = state.actors.get('@director');
         if (!director) return;
-        const from = isoProject(director.x, director.y, 0.85);
 
         state.activeBeams.forEach(beam => {
           const target = state.actors.get(beam.tag);
           if (!target) return;
-          const to = isoProject(target.x, target.y, 0.85);
-          const ctrlX = (from.x + to.x) / 2;
-          const ctrlY = Math.min(from.y, to.y) - 68;
+
+          // Pulso de luz siguiendo EXACTAMENTE la ruta de pasillos y puertas
+          const toRoomId = target.currentRoomId || target.sala_id;
+          const pathPts = [
+            { x: director.x, y: director.y },
+            ...buildCorridorPath(director.x, director.y, 'director', target.x, target.y, toRoomId)
+          ];
+          const proj = pathPts.map(p => isoProject(p.x, p.y, 0.25));
+          if (proj.length < 2) return;
 
           ctx.save();
-          // Arco luminoso
-          const grad = ctx.createLinearGradient(from.x, from.y, to.x, to.y);
-          grad.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
-          grad.addColorStop(1, hexToRgba(target.color, 0.85));
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = state.inFlight ? 2.4 : 1.3;
-          ctx.globalAlpha = state.inFlight ? 0.88 : (beam.alpha || 0.45);
-          ctx.setLineDash([7, 7]);
-          ctx.lineDashOffset = -time * (state.inFlight ? 58 : 24);
+          ctx.strokeStyle = hexToRgba(target.color, 0.88);
+          ctx.lineWidth = state.inFlight ? 3 : 1.9;
+          ctx.globalAlpha = state.inFlight ? 0.9 : (beam.alpha || 0.55);
+          ctx.setLineDash([8, 8]);
+          ctx.lineDashOffset = -time * (state.inFlight ? 62 : 28);
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(from.x, from.y);
-          ctx.quadraticCurveTo(ctrlX, ctrlY, to.x, to.y);
+          proj.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Paquete de luz viajando por el arco
-          const t = (time * 0.85 + beam.phase) % 1;
-          const inv = 1 - t;
-          const px = inv * inv * from.x + 2 * inv * t * ctrlX + t * t * to.x;
-          const py = inv * inv * from.y + 2 * inv * t * ctrlY + t * t * to.y;
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = target.color;
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
-          ctx.fill();
+          // Calcular longitudes de segmento para mover la partícula suavemente
+          const segLens = [];
+          let totalLen = 0;
+          for (let i = 0; i < proj.length - 1; i++) {
+            const len = Math.hypot(proj[i + 1].x - proj[i].x, proj[i + 1].y - proj[i].y);
+            segLens.push(len);
+            totalLen += len;
+          }
+          if (totalLen > 1) {
+            let targetDist = ((time * 0.72 + beam.phase) % 1) * totalLen;
+            let px = proj[0].x, py = proj[0].y;
+            for (let i = 0; i < segLens.length; i++) {
+              if (targetDist <= segLens[i] || i === segLens.length - 1) {
+                const frac = segLens[i] > 0 ? Math.min(1, Math.max(0, targetDist / segLens[i])) : 0;
+                px = proj[i].x + (proj[i + 1].x - proj[i].x) * frac;
+                py = proj[i].y + (proj[i + 1].y - proj[i].y) * frac;
+                break;
+              }
+              targetDist -= segLens[i];
+            }
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = target.color;
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         });
       }
@@ -5288,25 +5569,8 @@
         const sortedRooms = [...state.roomLayouts].sort((a, b) => (a.x + a.y) - (b.x + b.y));
         sortedRooms.forEach(room => drawRoom(room, time));
 
-        // Conectores de pasillo luminosos entre salas fijas
-        ctx.save();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        const dLink1 = isoProject(3.0, -1.25, 0.02);
-        const dLink2 = isoProject(3.0, -0.35, 0.02);
-        ctx.beginPath(); ctx.moveTo(dLink1.x, dLink1.y); ctx.lineTo(dLink2.x, dLink2.y); ctx.stroke();
-
-        const cLink1 = isoProject(-1.7, 2.5, 0.02);
-        const cLink2 = isoProject(-0.55, 2.5, 0.02);
-        ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
-        ctx.beginPath(); ctx.moveTo(cLink1.x, cLink1.y); ctx.lineTo(cLink2.x, cLink2.y); ctx.stroke();
-
-        const fLink1 = isoProject(-1.7, -3.35, 0.06);
-        const fLink2 = isoProject(0.4, -3.35, 0.1);
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.28)';
-        ctx.beginPath(); ctx.moveTo(fLink1.x, fLink1.y); ctx.lineTo(fLink2.x, fLink2.y); ctx.stroke();
-        ctx.restore();
+        // Pasillos dinámicos SVG se actualizan en tiempo real con cada frame/drag/resize
+        updateCorridors();
 
         // Ordenar personajes por profundidad (x + y)
         const actorsSorted = Array.from(state.actors.values()).sort((a, b) => (a.x + a.y) - (b.x + b.y));
@@ -5674,28 +5938,140 @@
         $('hud-rooms-count').textContent = String(state.dynamicRooms.length);
       }
 
-      function renderQuickTags() {
-        const container = $('quick-tags');
-        const tags = [
-          { tag: '@consejo', label: '@consejo', color: '#818cf8' },
-          { tag: '@director', label: '@director', color: '#38bdf8' },
-          { tag: '@contador', label: '@contador', color: '#34d399' },
-          { tag: '@auditor', label: '@auditor', color: '#f59e0b' },
-          { tag: '@abogado', label: '@abogado', color: '#a78bfa' },
-          { tag: '@reportero', label: '@reportero', color: '#38bdf8' },
-          ...FIXED_COUNCIL.map(a => ({ tag: a.etiqueta, label: a.etiqueta, color: a.color })),
-          ...state.dynamicRooms.map(r => ({ tag: getRoomTag(r), label: getRoomTag(r), color: r.color || '#22d3ee' }))
+      function enableHorizontalScrollAndDrag(el) {
+        if (!el || el.dataset.hscrollBound === '1') return;
+        el.dataset.hscrollBound = '1';
+
+        el.addEventListener('wheel', e => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            el.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+
+        let dragging = false;
+        let startX = 0;
+        let startScroll = 0;
+        let moved = false;
+
+        el.addEventListener('pointerdown', e => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          dragging = true;
+          moved = false;
+          startX = e.clientX;
+          startScroll = el.scrollLeft;
+        });
+
+        window.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) > 4) {
+            moved = true;
+            el.classList.add('dragging-scroll');
+          }
+          el.scrollLeft = startScroll - dx;
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove('dragging-scroll');
+          if (moved) {
+            el.dataset.suppressClick = '1';
+            setTimeout(() => { delete el.dataset.suppressClick; }, 60);
+          }
+        });
+      }
+
+      function getTagGroupsCatalog() {
+        const groups = [
+          {
+            id: 'director',
+            label: 'Dirección',
+            color: '#38bdf8',
+            tags: [{ tag: '@director', label: '@director', color: '#38bdf8' }]
+          },
+          {
+            id: 'consejo',
+            label: 'El Consejo',
+            color: '#818cf8',
+            tags: [
+              { tag: '@consejo', label: '@todos (@consejo)', color: '#818cf8' },
+              ...FIXED_COUNCIL.map(a => ({ tag: a.etiqueta, label: a.etiqueta, color: a.color }))
+            ]
+          },
+          {
+            id: 'finanzas',
+            label: 'Finanzas y Legal',
+            color: '#34d399',
+            tags: [
+              { tag: '@finanzas', label: '@todos (@finanzas)', color: '#34d399' },
+              ...FIXED_FINANCE_TEAM.map(a => ({ tag: a.etiqueta, label: a.etiqueta, color: a.color }))
+            ]
+          }
         ];
 
-        container.innerHTML = tags.map(t => `
+        state.dynamicRooms.forEach(r => {
+          const rt = getRoomTag(r);
+          const col = r.color_acento || r.color || '#22d3ee';
+          groups.push({
+            id: r.sala_id || slugify(r.sala),
+            label: r.sala,
+            color: col,
+            tags: [
+              { tag: rt, label: `@todos (${rt})`, color: col },
+              ...(r.agentes || []).map(a => ({ tag: a.etiqueta, label: a.etiqueta, color: a.color || col }))
+            ]
+          });
+        });
+
+        return groups;
+      }
+
+      function renderQuickTags() {
+        const container = $('quick-tags');
+        const sub = $('quick-subtags');
+        const groups = getTagGroupsCatalog();
+
+        container.innerHTML = groups.map(g => `
+          <button type="button" class="tag-chip room-group ${state.activeTagGroupId === g.id ? 'active' : ''}" data-group-id="${escapeHtml(g.id)}">
+            <span class="tag-chip-dot" style="background:${escapeHtml(g.color)};"></span>
+            <span>${escapeHtml(g.label)}</span>
+          </button>
+        `).join('');
+
+        enableHorizontalScrollAndDrag(container);
+        enableHorizontalScrollAndDrag(sub);
+
+        container.querySelectorAll('[data-group-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (container.dataset.suppressClick === '1') return;
+            const gid = btn.dataset.groupId;
+            state.activeTagGroupId = state.activeTagGroupId === gid ? null : gid;
+            renderQuickTags();
+          });
+        });
+
+        const selected = groups.find(g => g.id === state.activeTagGroupId);
+        if (!selected) {
+          sub.classList.remove('open');
+          sub.innerHTML = '';
+          return;
+        }
+
+        sub.innerHTML = selected.tags.map(t => `
           <button type="button" class="tag-chip" data-insert-tag="${escapeHtml(t.tag)}">
             <span class="tag-chip-dot" style="background:${escapeHtml(t.color)};"></span>
             <span>${escapeHtml(t.label)}</span>
           </button>
         `).join('');
+        sub.classList.add('open');
 
-        container.querySelectorAll('[data-insert-tag]').forEach(btn => {
-          btn.addEventListener('click', () => insertTagIntoChat(btn.dataset.insertTag));
+        sub.querySelectorAll('[data-insert-tag]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (sub.dataset.suppressClick === '1') return;
+            insertTagIntoChat(btn.dataset.insertTag);
+          });
         });
       }
 
@@ -7495,16 +7871,18 @@
       }
 
       function saveFloorplan() {
+        updateCorridors();
         localStorage.setItem(STORAGE_KEYS.FLOORPLAN, JSON.stringify(state.floorplanOverrides));
         toggleEditMode(false);
-        toast('Plano digital guardado en este navegador.', 'success', 2600);
+        toast('Plano digital y pasillos guardados en este navegador.', 'success', 2600);
       }
 
       function resetFloorplan() {
         state.floorplanOverrides = {};
         localStorage.removeItem(STORAGE_KEYS.FLOORPLAN);
         rebuildOfficeLayout(true);
-        toast('Diseño del plano restablecido.', 'info', 2600);
+        updateCorridors();
+        toast('Diseño del plano y pasillos restablecidos.', 'info', 2600);
       }
 
       function renderHireMiniPreview() {
@@ -7780,6 +8158,17 @@
           chatInput.value = `${rm.roomTag} ${val}`;
           sendMessage();
         });
+      }
+
+      // ResizeObserver para recalcular encuadre de la oficina y pasillos al abrir/cerrar "Centro de Mando"
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          fitCameraToOffice();
+          updateCorridors();
+        });
+        const topbarEl = document.querySelector('header.topbar');
+        if (topbarEl) ro.observe(topbarEl);
+        ro.observe(viewportEl);
       }
 
       /* =========================================================================
