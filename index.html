@@ -2391,6 +2391,242 @@
         font-size: 16px;
       }
     }
+
+    /* ======================================================================
+     * EDITOR DE PLANO DIGITAL ("Editar plano")
+     * ====================================================================== */
+    .btn.editor-active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #e0f2fe;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    #editor-toolbar {
+      position: fixed;
+      top: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      background: rgba(8, 12, 24, 0.9);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62);
+      flex-wrap: wrap;
+    }
+
+    #editor-toolbar.open { display: flex; }
+
+    .editor-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #7dd3fc;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    body.edit-mode #room-overlays {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    body.edit-mode #office-viewport {
+      cursor: crosshair;
+    }
+
+    /* ======================================================================
+     * MOLDE UNIVERSAL DE SALAS (Director, Consejo, Reuniones, Dinámicas)
+     * ====================================================================== */
+    #modal-room-universal {
+      background: rgba(4, 6, 12, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 16px;
+    }
+
+    .room-shell {
+      width: min(980px, 100%);
+      max-height: min(88vh, 760px);
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(10, 14, 24, 0.93), rgba(7, 7, 12, 0.97));
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.92);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    #modal-room-universal.open .room-shell {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .room-shell-head {
+      padding: 15px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .room-shell-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+    }
+
+    .room-shell-body.single {
+      grid-template-columns: 1fr;
+    }
+
+    .room-panel-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .room-desks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .room-desk-card {
+      padding: 11px;
+      border-radius: 13px;
+      background: rgba(7, 10, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .room-desk-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-desk-av {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .room-chat-feed {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .debate-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.038);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid #818cf8;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: debateReveal 0.34s ease forwards;
+    }
+
+    @keyframes debateReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .debate-toggle-btn {
+      width: 100%;
+      margin-top: 8px;
+      justify-content: center;
+      border-color: rgba(129, 140, 248, 0.44);
+      background: rgba(129, 140, 248, 0.12);
+      color: #c7d2fe;
+    }
+
+    .debate-toggle-btn:hover {
+      background: rgba(129, 140, 248, 0.22);
+      color: #fff;
+    }
+
+    /* Vista previa en miniatura del constructor de salas */
+    .room-preview-stage {
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.1), rgba(7, 7, 12, 0.96));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .room-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    #hire-mini-preview {
+      width: 100%;
+      height: 126px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 7, 13, 0.78);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .room-float-card.static-open {
+      cursor: pointer;
+    }
+
+    .room-float-card.static-open:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+      transform: translate(-50%, calc(-100% - 2px));
+    }
+
+    @media (max-width: 820px) {
+      .room-shell-body {
+        grid-template-columns: 1fr;
+      }
+      .btn-top-label { display: none; }
+      #btn-recall-all, #btn-edit-plan { width: 36px; padding: 0; }
+    }
   </style>
 </head>
 <body class="drawer-open">
@@ -2462,14 +2698,31 @@
         <span class="status-text" id="status-text">MODO DEMO</span>
       </button>
 
-      <button id="btn-hire" class="btn btn-primary" type="button" title="Contratar Mesa Técnica">
+      <button id="btn-recall-all" class="btn" type="button" title="Regresar a todos los agentes desde Café a sus puestos" style="height:36px;padding:0 11px;font-size:12px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <polyline points="17 11 19 13 22 10" />
+        </svg>
+        <span class="btn-top-label">A sus puestos</span>
+      </button>
+
+      <button id="btn-edit-plan" class="btn" type="button" title="Activar editor de plano para mover y redimensionar salas" style="height:36px;padding:0 11px;font-size:12px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="4 2" />
+          <path d="M15 3v18M3 12h18" />
+        </svg>
+        <span class="btn-top-label">Editar plano</span>
+      </button>
+
+      <button id="btn-hire" class="btn btn-primary" type="button" title="Contratar / Crear Sala">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
           <line x1="19" y1="8" x2="19" y2="14" />
           <line x1="22" y1="11" x2="16" y2="11" />
         </svg>
-        <span class="btn-hire-label">+ Contratar Mesa Técnica</span>
+        <span class="btn-hire-label">+ Contratar / Crear Sala</span>
       </button>
 
       <button id="btn-toggle-drawer" class="icon-btn" type="button" title="Mostrar u ocultar panel de respuestas">
@@ -2488,6 +2741,14 @@
       </button>
     </div>
   </header>
+
+  <!-- Barra flotante del Editor de Plano Digital -->
+  <div id="editor-toolbar" role="toolbar" aria-label="Editor de plano digital">
+    <span class="editor-hint">Arrastra salas para mover · Esquina inferior para redimensionar</span>
+    <button id="btn-save-plan" class="btn btn-emerald" type="button" style="height:30px;font-size:11.5px;padding:0 12px;">Guardar plano</button>
+    <button id="btn-reset-plan" class="btn" type="button" style="height:30px;font-size:11.5px;padding:0 12px;">Restablecer diseño</button>
+    <button id="btn-exit-plan" class="btn" type="button" style="height:30px;font-size:11.5px;padding:0 10px;">Salir</button>
+  </div>
 
   <!-- Leyenda compacta -->
   <aside class="state-legend glass" aria-label="Leyenda de estados">
@@ -2673,10 +2934,32 @@
         </div>
 
         <div id="hire-step-2" style="display:none;flex-direction:column;gap:14px;">
-          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+          <div class="room-preview-stage">
+            <div class="room-preview-head">
+              <span>Vista previa en miniatura</span>
+              <span id="preview-meta-label">ejecutiva · 3 escritorios</span>
+            </div>
+            <div id="hire-mini-preview"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;align-items:end;">
             <div class="field">
-              <label for="preview-room-name">Nombre de la nueva sala</label>
+              <label for="preview-room-name">Nombre de la sala</label>
               <input id="preview-room-name" class="input" type="text" maxlength="48" />
+            </div>
+            <div class="field">
+              <label for="preview-room-template">Plantilla de diseño</label>
+              <select id="preview-room-template" class="select">
+                <option value="ejecutiva">Ejecutiva</option>
+                <option value="mesa_redonda">Mesa redonda</option>
+                <option value="laboratorio_tech">Laboratorio tech</option>
+                <option value="estudio_creativo">Estudio creativo</option>
+                <option value="archivo_datos">Archivo de datos</option>
+              </select>
+            </div>
+            <div class="field" style="width:86px;">
+              <label for="preview-room-desks">Escritorios</label>
+              <input id="preview-room-desks" class="input mono" type="number" min="1" max="6" value="3" />
             </div>
             <div class="field">
               <label for="preview-room-color">Color</label>
@@ -2685,7 +2968,7 @@
           </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Equipo sugerido (editable antes de contratar)</span>
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Equipo sugerido (editable antes de crear)</span>
             <button id="btn-add-specialist" class="tiny-btn" type="button">+ Añadir agente</button>
           </div>
 
@@ -2704,7 +2987,7 @@
           </svg>
           <span>Sugerir equipo</span>
         </button>
-        <button id="btn-confirm-hire" class="btn btn-primary" type="button" style="display:none;">Contratar</button>
+        <button id="btn-confirm-hire" class="btn btn-primary" type="button" style="display:none;">Crear sala</button>
       </div>
     </div>
   </div>
@@ -2863,6 +3146,23 @@
     </div>
   </div>
 
+  <!-- Molde Universal Liquid Glass para todas las salas -->
+  <div id="modal-room-universal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="uni-room-title">
+    <div class="room-shell" id="uni-room-shell">
+      <div class="room-shell-head" id="uni-room-head">
+        <div class="fin-title-wrap">
+          <div class="fin-icon" id="uni-room-icon"></div>
+          <div>
+            <h2 id="uni-room-title">Sala</h2>
+            <p id="uni-room-subtitle"></p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;" id="uni-room-head-actions"></div>
+      </div>
+      <div class="room-shell-body" id="uni-room-body"></div>
+    </div>
+  </div>
+
   <!-- Contenedor de notificaciones -->
   <div id="toast-container" aria-live="polite"></div>
 
@@ -2879,10 +3179,13 @@
         DEMO_HISTORY: 'el_consejo_demo_history_v1',
         DEMO_FINANCES: 'el_consejo_demo_finances_v1',
         FIN_CHAT: 'el_consejo_fin_chat_v1',
+        FLOORPLAN: 'el_consejo_floorplan_v1',
+        ROOM_NOTES: 'el_consejo_room_notes_v1',
         CHECKLIST: 'el_consejo_checklist_v1'
       };
 
       const IDLE_TO_COFFEE_MS = 24000;
+      const COFFEE_MAX_MS = 60000;
 
       const FIXED_DIRECTOR = {
         id: 'fixed-director',
@@ -3075,7 +3378,14 @@
         },
         speakingKey: null,
         recognition: null,
-        isListening: false
+        isListening: false,
+        editMode: false,
+        floorplanOverrides: safeJsonParse(localStorage.getItem(STORAGE_KEYS.FLOORPLAN), {}),
+        roomNotes: safeJsonParse(localStorage.getItem(STORAGE_KEYS.ROOM_NOTES), {}),
+        showDebateThoughts: false,
+        meetingDebate: null,
+        activeUniversalRoomId: null,
+        coffeePausedUntilAllCalled: false
       };
 
       /* =========================================================================
@@ -3330,13 +3640,15 @@
         }
 
         const labelParts = [];
+        let autoRoute = false;
         if (picked.size === 0) {
           if (director) {
             add(FIXED_DIRECTOR);
             labelParts.push('@director');
           } else {
+            autoRoute = true;
             FIXED_COUNCIL.forEach(add);
-            labelParts.push('@consejo');
+            labelParts.push('@auto');
           }
         } else {
           if (all) labelParts.push('@todos');
@@ -3352,7 +3664,7 @@
           }
         }
 
-        return { agents: Array.from(picked.values()), label: labelParts.join(' ') };
+        return { agents: Array.from(picked.values()), label: labelParts.join(' '), auto_route: autoRoute };
       }
 
       async function simulateDemoChat(message, resolution) {
@@ -3468,7 +3780,43 @@
           })
         };
 
-        const aportes = resolution.agents.map(ag => {
+        let effectiveAgents = resolution.agents;
+        let destino = 'consejo';
+        let effectiveLabel = resolution.label;
+
+        if (resolution.auto_route) {
+          const low = message.toLowerCase();
+          if (/diner|gast|ingres|deud|prestam|préstam|saldo|pag|contrat|acuerd|polar|libret|reporte|presupuest/.test(low)) {
+            destino = 'finanzas';
+            effectiveAgents = FIXED_FINANCE_TEAM;
+            effectiveLabel = '@finanzas';
+          } else if (/hola|buenos|buenas|resumen general|que hay|qué hay|agenda|prioridad hoy/.test(low)) {
+            destino = 'director';
+            effectiveAgents = [FIXED_DIRECTOR];
+            effectiveLabel = '@director';
+          } else {
+            const dynMatch = state.dynamicRooms.find(r => low.includes(r.sala.toLowerCase()) || low.includes((r.sala_id || '').replace(/-/g, ' ')));
+            if (dynMatch) {
+              destino = dynMatch.sala_id;
+              effectiveAgents = dynMatch.agentes || [];
+              effectiveLabel = getRoomTag(dynMatch);
+            } else {
+              destino = 'consejo';
+              effectiveAgents = FIXED_COUNCIL;
+              effectiveLabel = '@consejo';
+            }
+          }
+        } else if (effectiveAgents.every(a => a.sala_id === 'finanzas')) {
+          destino = 'finanzas';
+        } else if (effectiveAgents.length === 1 && effectiveAgents[0].etiqueta === '@director') {
+          destino = 'director';
+        } else if (effectiveAgents.length && effectiveAgents[0].sala_id && effectiveAgents[0].sala_id !== 'consejo') {
+          destino = effectiveAgents[0].sala_id;
+        }
+
+        resolution = { ...resolution, agents: effectiveAgents, label: effectiveLabel };
+
+        const aportes = effectiveAgents.map(ag => {
           const tpl = templates[ag.etiqueta];
           const body = tpl ? tpl() : {
             estado: 'te necesita',
@@ -3491,14 +3839,26 @@
           };
         });
 
+        const dirText =
+          `[Modo Demo] Delegué tu solicitud en la sala "${destino}". ` +
+          `El equipo (${effectiveAgents.map(a => a.nombre).join(', ')}) analizó "${shortTopic}". ` +
+          'Hay consenso en validar primero una versión mínima sólida y mantener la arquitectura simple. ' +
+          'Para respuestas reales con Gemini, configura tu URL /exec de Apps Script en el engranaje.';
+
         return {
-          destinatario: resolution.label,
+          destino,
+          destinatario: effectiveLabel,
+          auto_routed: !!resolution.auto_route,
           director: { nombre: FIXED_DIRECTOR.nombre, etiqueta: FIXED_DIRECTOR.etiqueta, color: FIXED_DIRECTOR.color },
-          resumen_director:
-            `[Modo Demo] El equipo (${resolution.agents.map(a => a.nombre).join(', ')}) analizó "${shortTopic}". ` +
-            'Hay consenso en validar primero una versión mínima sólida, blindar errores silenciosos y mantener la arquitectura simple. ' +
-            'Para obtener respuestas reales con Gemini, configura tu URL de Google Apps Script en el ícono de engranaje.',
+          director_resumen: dirText,
+          resumen_director: dirText,
           veredicto: 'Aprobado para ejecutar un prototipo acotado cuidando primero riesgos técnicos y experiencia de primer uso.',
+          debate_individual: aportes.map(a => ({
+            agente: a.nombre,
+            etiqueta: a.etiqueta,
+            color: a.color,
+            resumen_pensamiento: `${a.titular}: ${a.contenido}`
+          })),
           aportes,
           siguientes_pasos: [
             'Desplegar Código.gs en Google Apps Script y definir GEMINI_API_KEY.',
@@ -3565,12 +3925,22 @@
           estado_fijo: false
         }));
 
+        const tpl = /foto|video|arte|marca|creativ|estudio/.test(t)
+          ? 'estudio_creativo'
+          : (/codigo|app|script|lab|red|wifi|software/.test(t)
+            ? 'laboratorio_tech'
+            : (/dato|sheet|finanz|metric|archivo/.test(t) ? 'archivo_datos' : 'ejecutiva'));
+
         return {
           sala_id: roomId,
           sala: roomName,
           room_tag: '@mesa_' + roomId.replace(/-/g, '_'),
           descripcion: `Mesa técnica sugerida para: ${topic}`,
+          plantilla: tpl,
           color,
+          color_acento: color,
+          cantidad_escritorios: Math.min(6, Math.max(count, agents.length)),
+          escritorios: Math.min(6, Math.max(count, agents.length)),
           estado_fijo: false,
           agentes: agents
         };
@@ -3634,7 +4004,7 @@
             id: 'director',
             kind: 'director',
             name: 'Sala del Director',
-            subtitle: '@director',
+            subtitle: '@director · Chat 1 a 1',
             x: 0.4,
             y: -5.4,
             w: 5.2,
@@ -3646,27 +4016,49 @@
             desk: { x: 3.0, y: -3.5 },
             seats: [{ x: 3.0, y: -4.15 }]
           },
-          // 2. Sala de Conferencias — El Consejo (centro)
+          // 2A. Oficina del Consejo (puestos base separados de la Sala de Reuniones)
           {
             id: 'consejo',
             kind: 'consejo',
-            name: 'El Consejo',
-            subtitle: '@consejo · 5 asesores fijos',
+            name: 'Oficina del Consejo',
+            subtitle: '@consejo · 5 puestos base',
             x: -0.6,
             y: -0.4,
             w: 7.4,
-            h: 5.8,
+            h: 4.1,
             z: 0,
             color: '#818cf8',
-            door: { x: 3.1, y: -0.2 },
+            door: { x: 3.1, y: 3.65 },
             fixed: true,
-            table: { x: 3.1, y: 2.55, rx: 1.95, ry: 1.25 },
             seats: [
-              { x: 1.05, y: 1.65 }, // Fiscal
-              { x: 5.15, y: 1.65 }, // Ingeniero
-              { x: 0.95, y: 3.35 }, // Ambicioso
-              { x: 3.1,  y: 4.25 }, // Forastero
-              { x: 5.25, y: 3.35 }  // Ejecutor
+              { x: 0.65, y: 1.7 },  // Fiscal
+              { x: 1.9,  y: 1.7 },  // Ingeniero
+              { x: 3.15, y: 1.7 },  // Ambicioso
+              { x: 4.4,  y: 1.7 },  // Forastero
+              { x: 5.65, y: 1.7 }   // Ejecutor
+            ]
+          },
+          // 2B. Sala de Reuniones / Conferencias (a donde caminan los 5 para debatir)
+          {
+            id: 'reuniones',
+            kind: 'reuniones',
+            name: 'Sala de Reuniones',
+            subtitle: 'Debates y deliberaciones',
+            x: -0.6,
+            y: 4.7,
+            w: 7.4,
+            h: 4.3,
+            z: 0,
+            color: '#38bdf8',
+            door: { x: 3.1, y: 4.9 },
+            fixed: true,
+            table: { x: 3.1, y: 6.95, rx: 1.95, ry: 1.05 },
+            seats: [
+              { x: 1.15, y: 6.35 },
+              { x: 5.05, y: 6.35 },
+              { x: 1.15, y: 7.7 },
+              { x: 3.1,  y: 8.2 },
+              { x: 5.05, y: 7.7 }
             ]
           },
           // 3. Zona de Café / Descanso (ala oeste)
@@ -3674,7 +4066,7 @@
             id: 'cafe',
             kind: 'cafe',
             name: 'Zona de Café',
-            subtitle: 'Descanso / Lounge',
+            subtitle: 'Descanso · máx 1 min',
             x: -6.9,
             y: -0.2,
             w: 5.2,
@@ -3760,12 +4152,14 @@
             name: dr.sala,
             subtitle: getRoomTag(dr),
             roomTag: getRoomTag(dr),
+            plantilla: dr.plantilla || 'ejecutiva',
+            escritorios: Number(dr.escritorios || dr.cantidad_escritorios || count),
             x: slot.x,
             y: slot.y,
             w,
             h,
             z: 0,
-            color: dr.color || (dr.agentes && dr.agentes[0] ? dr.agentes[0].color : '#22d3ee'),
+            color: dr.color_acento || dr.color || (dr.agentes && dr.agentes[0] ? dr.agentes[0].color : '#22d3ee'),
             door: slot.doorSide === 'top'
               ? { x: cx, y: slot.y + 0.1 }
               : { x: slot.x + 0.1, y: cy },
@@ -3777,7 +4171,80 @@
           });
         });
 
+        // Aplicar posiciones/tamaños guardados por el Editor de Plano Digital (localStorage)
+        const ov = state.floorplanOverrides || {};
+        rooms.forEach(r => {
+          const custom = ov[r.id];
+          if (custom && typeof custom.x === 'number' && typeof custom.y === 'number') {
+            const dx = custom.x - r.x;
+            const dy = custom.y - r.y;
+            r.x = custom.x;
+            r.y = custom.y;
+            if (typeof custom.w === 'number') r.w = Math.max(3.4, custom.w);
+            if (typeof custom.h === 'number') r.h = Math.max(2.8, custom.h);
+            recomputeRoomInterior(r, dx, dy);
+          }
+        });
+
         return rooms;
+      }
+
+      function recomputeRoomInterior(room) {
+        const cx = room.x + room.w / 2;
+        const cy = room.y + room.h / 2;
+        if (room.kind === 'director') {
+          room.desk = { x: cx, y: room.y + room.h * 0.46 };
+          room.seats = [{ x: cx, y: room.y + room.h * 0.3 }];
+          room.door = { x: cx, y: room.y + room.h - 0.15 };
+        } else if (room.kind === 'consejo') {
+          room.seats = [0, 1, 2, 3, 4].map(i => ({
+            x: room.x + (room.w / 6) * (i + 1),
+            y: room.y + room.h * 0.52
+          }));
+          room.door = { x: cx, y: room.y + room.h - 0.15 };
+        } else if (room.kind === 'reuniones') {
+          room.table = { x: cx, y: cy + 0.1, rx: Math.min(2.1, room.w * 0.27), ry: Math.min(1.2, room.h * 0.25) };
+          room.seats = [
+            { x: room.x + room.w * 0.24, y: room.y + room.h * 0.38 },
+            { x: room.x + room.w * 0.76, y: room.y + room.h * 0.38 },
+            { x: room.x + room.w * 0.24, y: room.y + room.h * 0.7 },
+            { x: cx, y: room.y + room.h * 0.8 },
+            { x: room.x + room.w * 0.76, y: room.y + room.h * 0.7 }
+          ];
+          room.door = { x: cx, y: room.y + 0.2 };
+        } else if (room.kind === 'finanzas') {
+          room.seats = [
+            { x: room.x + room.w * 0.25, y: room.y + room.h * 0.34 },
+            { x: room.x + room.w * 0.75, y: room.y + room.h * 0.34 },
+            { x: room.x + room.w * 0.25, y: room.y + room.h * 0.74 },
+            { x: room.x + room.w * 0.75, y: room.y + room.h * 0.74 }
+          ];
+          room.door = { x: room.x + room.w - 0.15, y: cy };
+        } else if (room.kind === 'cafe') {
+          room.door = { x: room.x + room.w - 0.15, y: cy };
+          state.coffeeSpots = [
+            { x: room.x + room.w * 0.28, y: room.y + room.h * 0.28 },
+            { x: room.x + room.w * 0.54, y: room.y + room.h * 0.28 },
+            { x: room.x + room.w * 0.78, y: room.y + room.h * 0.32 },
+            { x: room.x + room.w * 0.26, y: room.y + room.h * 0.66 },
+            { x: room.x + room.w * 0.56, y: room.y + room.h * 0.74 },
+            { x: room.x + room.w * 0.78, y: room.y + room.h * 0.66 },
+            { x: room.x + room.w * 0.4,  y: room.y + room.h * 0.5 },
+            { x: room.x + room.w * 0.68, y: room.y + room.h * 0.5 }
+          ];
+        } else {
+          const count = Math.max(1, (room.agents || []).length);
+          room.table = { x: cx, y: cy + 0.08, rx: Math.min(1.2, room.w * 0.22), ry: Math.min(0.8, room.h * 0.18) };
+          room.seats = [];
+          for (let i = 0; i < count; i++) {
+            const angle = Math.PI * 0.9 + (i / Math.max(1, count)) * Math.PI * 2;
+            room.seats.push({
+              x: cx + Math.cos(angle) * Math.min(1.55, room.w * 0.31),
+              y: cy + Math.sin(angle) * Math.min(1.12, room.h * 0.27)
+            });
+          }
+          room.door = { x: room.x + 0.15, y: cy };
+        }
       }
 
       function rebuildOfficeLayout(autoFit = false) {
@@ -3944,6 +4411,7 @@
         if (!spot) return;
 
         actor.coffeeSpotIdx = spotIdx;
+        actor.coffeeEnteredAt = null;
         actor.status = 'cafe';
         actor.statusLabel = 'Café / Descanso';
         sendActorTo(actor, spot.x, spot.y, true);
@@ -3952,12 +4420,45 @@
 
       function recallActorToDesk(actor, status = 'trabajando', label = 'Trabajando') {
         actor.coffeeSpotIdx = -1;
+        actor.coffeeEnteredAt = null;
         actor.status = status;
         actor.statusLabel = label;
         actor.lastActiveTs = Date.now();
         actor.pulse = 1;
         sendActorTo(actor, actor.homeX, actor.homeY, Math.hypot(actor.x - actor.homeX, actor.y - actor.homeY) > 2.2);
         updateHudCounts();
+      }
+
+      function sendCouncilToMeetingRoom() {
+        const meetRoom = state.roomLayouts.find(r => r.id === 'reuniones');
+        if (!meetRoom) return;
+        FIXED_COUNCIL.forEach((ag, idx) => {
+          const actor = state.actors.get(normalizeTag(ag.etiqueta));
+          const seat = meetRoom.seats[idx];
+          if (actor && seat) {
+            actor.coffeeSpotIdx = -1;
+            actor.coffeeEnteredAt = null;
+            actor.status = 'en reunión';
+            actor.statusLabel = 'En reunión';
+            actor.lastActiveTs = Date.now();
+            sendActorTo(actor, seat.x, seat.y, false);
+          }
+        });
+      }
+
+      function recallAllToDesks() {
+        let count = 0;
+        state.actors.forEach(actor => {
+          if (actor.status === 'cafe' || Math.hypot(actor.x - actor.homeX, actor.y - actor.homeY) > 0.35) {
+            recallActorToDesk(actor, 'idle', 'En su puesto');
+            count++;
+          } else {
+            actor.coffeeEnteredAt = null;
+            actor.lastActiveTs = Date.now();
+            if (actor.status === 'cafe') actor.status = 'idle';
+          }
+        });
+        toast(count > 0 ? `${count} agentes regresaron a sus puestos` : 'Todos los agentes ya están en sus puestos', 'success', 2400);
       }
 
       function updateSimulation(dt) {
@@ -3997,13 +4498,24 @@
           } else {
             // Al llegar al asiento, mirar suavemente al centro
             actor.walkPhase *= 0.85;
+            // Temporizador máximo de 60 segundos en la Zona de Café
+            if (actor.status === 'cafe') {
+              if (!actor.coffeeEnteredAt) actor.coffeeEnteredAt = now;
+              const elapsed = now - actor.coffeeEnteredAt;
+              const secsLeft = Math.max(0, Math.ceil((COFFEE_MAX_MS - elapsed) / 1000));
+              actor.statusLabel = `Café · ${secsLeft}s`;
+              if (elapsed >= COFFEE_MAX_MS) {
+                recallActorToDesk(actor, 'idle', 'En su puesto');
+              }
+            }
           }
 
-          // Paso automático a Zona de Café cuando lleva tiempo inactivo (excepto el Director)
+          // Paso automático a Zona de Café cuando lleva tiempo inactivo (excepto Director)
           if (
+            !state.editMode &&
             actor.tag !== '@director' &&
             !state.inFlight &&
-            (actor.status === 'idle' || actor.status === 'listo') &&
+            (actor.status === 'idle' || actor.status === 'listo' || actor.status === 'al día') &&
             now - actor.lastActiveTs > IDLE_TO_COFFEE_MS + ((actor.tag.charCodeAt(1) % 5) * 4200)
           ) {
             sendActorToCoffee(actor);
@@ -4188,6 +4700,8 @@
         if (room.kind === 'director') {
           drawDirectorFurniture(room, time);
         } else if (room.kind === 'consejo') {
+          drawCouncilDesksFurniture(room, time);
+        } else if (room.kind === 'reuniones') {
           drawCouncilFurniture(room, time);
         } else if (room.kind === 'cafe') {
           drawCafeFurniture(room, time);
@@ -4195,6 +4709,28 @@
           drawFinanceFurniture(room, time);
         } else {
           drawDynamicFurniture(room, time);
+        }
+
+        // Guías y manija de redimensionado cuando "Editar plano" está activo
+        if (state.editMode) {
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          drawIsoPoly([
+            { x, y, z: z + 0.03 },
+            { x: x + w, y, z: z + 0.03 },
+            { x: x + w, y: y + h, z: z + 0.03 },
+            { x, y: y + h, z: z + 0.03 }
+          ], 'rgba(56, 189, 248, 0.06)', '#38bdf8', 2);
+          ctx.setLineDash([]);
+          const rh = isoProject(x + w, y + h, z + 0.04);
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#050810';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rh.x, rh.y, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         }
 
         // Etiqueta arquitectónica de sala en el suelo frontal
@@ -4379,23 +4915,71 @@
         drawPlant(x + 0.65, y + 4.55, z, 0.85);
       }
 
+      function drawCouncilDesksFurniture(room, time) {
+        const { x, y, w, z } = room;
+        // Fila de 5 escritorios base para los 5 Primordiales de El Consejo
+        const colors = ['#f43f5e', '#22d3ee', '#f59e0b', '#a78bfa', '#10b981'];
+        for (let i = 0; i < 5; i++) {
+          const dx = x + (w / 6) * (i + 1) - 0.42;
+          const dy = y + 0.95;
+          drawIsoBox(dx, dy, z, 0.84, 0.46, 0.4, {
+            top: '#1b2236', left: '#121829', right: '#0c101d', stroke: hexToRgba(colors[i], 0.42)
+          });
+          drawIsoBox(dx + 0.24, dy + 0.08, z + 0.4, 0.34, 0.06, 0.22, {
+            top: hexToRgba(colors[i], 0.88), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(colors[i], 0.72)
+          });
+        }
+        drawPlant(x + 0.42, y + room.h - 0.65, z, 0.78);
+        drawPlant(x + w - 0.42, y + room.h - 0.65, z, 0.78);
+      }
+
       function drawDynamicFurniture(room, time) {
         const { table, z, color } = room;
-        // Mesa técnica
-        drawIsoBox(table.x - 1.05, table.y - 0.62, z, 2.1, 1.24, 0.5, {
-          top: '#1b2236',
-          left: '#121829',
-          right: '#0c101d',
-          stroke: hexToRgba(color, 0.45)
-        });
-
-        // Monitores holográficos en la mesa técnica
-        drawIsoBox(table.x - 0.55, table.y - 0.16, z + 0.5, 0.45, 0.08, 0.3, {
-          top: hexToRgba(color, 0.9), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(color, 0.8)
-        });
-        drawIsoBox(table.x + 0.15, table.y - 0.12, z + 0.5, 0.45, 0.08, 0.3, {
-          top: hexToRgba(color, 0.72), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(color, 0.65)
-        });
+        const tpl = room.plantilla || 'ejecutiva';
+        if (tpl === 'mesa_redonda') {
+          const tc = isoProject(table.x, table.y, z + 0.44);
+          ctx.fillStyle = '#1b2236';
+          ctx.strokeStyle = hexToRgba(color, 0.62);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(tc.x, tc.y, 58, 29, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (tpl === 'laboratorio_tech') {
+          drawIsoBox(table.x - 1.15, table.y - 0.55, z, 2.3, 1.1, 0.48, {
+            top: '#132032', left: '#0d1624', right: '#090f1a', stroke: hexToRgba(color, 0.65)
+          });
+          for (let i = 0; i < 3; i++) {
+            drawIsoBox(table.x - 0.9 + i * 0.65, table.y - 0.14, z + 0.48, 0.44, 0.08, 0.32, {
+              top: hexToRgba(color, 0.88), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(color, 0.9)
+            });
+          }
+        } else if (tpl === 'estudio_creativo') {
+          drawIsoBox(table.x - 0.95, table.y - 0.45, z, 1.9, 0.9, 0.44, {
+            top: '#261e34', left: '#1a1425', right: '#120d1a', stroke: hexToRgba(color, 0.55)
+          });
+          drawIsoBox(room.x + 0.75, room.y + 0.6, z, 0.5, 0.5, 1.0, {
+            top: hexToRgba(color, 0.75), left: '#1e293b', right: '#0f172a', stroke: hexToRgba(color, 0.7)
+          });
+        } else if (tpl === 'archivo_datos') {
+          drawIsoBox(table.x - 1.05, table.y - 0.5, z, 2.1, 1.0, 0.48, {
+            top: '#142628', left: '#0e1b1d', right: '#091214', stroke: hexToRgba(color, 0.55)
+          });
+          drawIsoBox(room.x + 0.65, room.y + 0.45, z, 0.95, 0.35, 0.95, {
+            top: '#1e293b', left: '#0f172a', right: '#090e18', stroke: hexToRgba(color, 0.55)
+          });
+        } else {
+          // ejecutiva
+          drawIsoBox(table.x - 1.05, table.y - 0.62, z, 2.1, 1.24, 0.5, {
+            top: '#1b2236', left: '#121829', right: '#0c101d', stroke: hexToRgba(color, 0.45)
+          });
+          drawIsoBox(table.x - 0.55, table.y - 0.16, z + 0.5, 0.45, 0.08, 0.3, {
+            top: hexToRgba(color, 0.9), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(color, 0.8)
+          });
+          drawIsoBox(table.x + 0.15, table.y - 0.12, z + 0.5, 0.45, 0.08, 0.3, {
+            top: hexToRgba(color, 0.72), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(color, 0.65)
+          });
+        }
 
         // Indicador luminoso en esquina
         const beacon = isoProject(room.x + room.w - 0.45, room.y + 0.45, z + 0.95);
@@ -4743,25 +5327,32 @@
         const container = $('room-overlays');
         container.innerHTML = '';
 
-        // Pill flotante para abrir la sala fija de Finanzas y Legal / Libreta Pequeña
-        const finRoom = state.roomLayouts.find(r => r.id === 'finanzas');
-        if (finRoom) {
-          const finEl = document.createElement('div');
-          finEl.className = 'room-float-card finance-pill';
-          finEl.dataset.roomId = 'finanzas';
-          finEl.innerHTML = `
-            <span class="room-float-dot" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span>
-            <span class="room-float-name">Finanzas y Legal</span>
-            <button type="button" class="room-float-btn pin is-pinned" id="btn-open-finance-pill">
-              ${SVG.book}<span>Abrir libreta</span>
+        // Pills flotantes para abrir todas las salas fijas con zoom Liquid Glass
+        const staticOpeners = [
+          { id: 'director', label: 'Director', dot: '#38bdf8' },
+          { id: 'consejo', label: 'Consejo (5)', dot: '#818cf8' },
+          { id: 'reuniones', label: 'Reuniones', dot: '#38bdf8' },
+          { id: 'finanzas', label: 'Finanzas y Legal', dot: '#34d399', actionLabel: 'Abrir libreta' }
+        ];
+        staticOpeners.forEach(cfg => {
+          const rm = state.roomLayouts.find(r => r.id === cfg.id);
+          if (!rm) return;
+          const el = document.createElement('div');
+          el.className = `room-float-card static-open ${cfg.id === 'finanzas' ? 'finance-pill' : ''}`;
+          el.dataset.roomId = cfg.id;
+          el.innerHTML = `
+            <span class="room-float-dot" style="background:${cfg.dot};box-shadow:0 0 8px ${cfg.dot};"></span>
+            <span class="room-float-name">${cfg.label}</span>
+            <button type="button" class="room-float-btn pin is-pinned" style="border-color:${hexToRgba(cfg.dot, 0.4)};color:${cfg.dot};">
+              <span>${cfg.actionLabel || 'Entrar'}</span>
             </button>
           `;
-          finEl.addEventListener('click', e => {
+          el.addEventListener('click', e => {
             e.stopPropagation();
-            openFinancesRoom();
+            if (!state.editMode) openRoomById(cfg.id);
           });
-          container.appendChild(finEl);
-        }
+          container.appendChild(el);
+        });
 
         state.roomLayouts.filter(r => r.kind === 'dynamic').forEach(room => {
           const el = document.createElement('div');
@@ -4821,10 +5412,44 @@
       let activePointers = new Map();
       let lastPinchDist = 0;
 
+      let editDragState = null; // { mode: 'move'|'resize', roomId, startWorld, orig }
+
       viewportEl.addEventListener('pointerdown', e => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         viewportEl.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        // Modo "Editar plano": comprobar si tocó manija de redimensionar o interior de sala
+        if (state.editMode && activePointers.size === 1) {
+          for (let i = state.roomLayouts.length - 1; i >= 0; i--) {
+            const rm = state.roomLayouts[i];
+            const rh = worldToScreen(rm.x + rm.w, rm.y + rm.h, rm.z + 0.04);
+            if (Math.hypot(e.clientX - rh.x, e.clientY - rh.y) < 18) {
+              editDragState = {
+                mode: 'resize',
+                roomId: rm.id,
+                startWorld: screenToWorldXY(e.clientX, e.clientY),
+                orig: { x: rm.x, y: rm.y, w: rm.w, h: rm.h }
+              };
+              dragMoved = true;
+              return;
+            }
+          }
+          const wp = screenToWorldXY(e.clientX, e.clientY);
+          const hitRoom = [...state.roomLayouts].reverse().find(rm =>
+            wp.x >= rm.x && wp.x <= rm.x + rm.w && wp.y >= rm.y && wp.y <= rm.y + rm.h
+          );
+          if (hitRoom) {
+            editDragState = {
+              mode: 'move',
+              roomId: hitRoom.id,
+              startWorld: wp,
+              orig: { x: hitRoom.x, y: hitRoom.y, w: hitRoom.w, h: hitRoom.h }
+            };
+            dragMoved = true;
+            return;
+          }
+        }
 
         if (activePointers.size === 1) {
           isDragging = true;
@@ -4841,6 +5466,46 @@
       viewportEl.addEventListener('pointermove', e => {
         if (!activePointers.has(e.pointerId)) return;
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (editDragState && state.editMode) {
+          const wp = screenToWorldXY(e.clientX, e.clientY);
+          const dx = wp.x - editDragState.startWorld.x;
+          const dy = wp.y - editDragState.startWorld.y;
+          const rm = state.roomLayouts.find(r => r.id === editDragState.roomId);
+          if (rm) {
+            if (editDragState.mode === 'move') {
+              rm.x = Math.round((editDragState.orig.x + dx) * 4) / 4;
+              rm.y = Math.round((editDragState.orig.y + dy) * 4) / 4;
+            } else {
+              rm.w = Math.max(3.4, Math.min(11, Math.round((editDragState.orig.w + dx) * 4) / 4));
+              rm.h = Math.max(2.8, Math.min(9, Math.round((editDragState.orig.h + dy) * 4) / 4));
+            }
+            recomputeRoomInterior(rm);
+            // Reposicionar actores de esa sala en tiempo real
+            if (rm.id === 'director' && rm.seats[0]) {
+              const a = state.actors.get('@director');
+              if (a) { a.homeX = a.x = rm.seats[0].x; a.homeY = a.y = rm.seats[0].y; }
+            } else if (rm.id === 'consejo') {
+              FIXED_COUNCIL.forEach((ag, idx) => {
+                const a = state.actors.get(normalizeTag(ag.etiqueta));
+                if (a && rm.seats[idx]) { a.homeX = a.x = rm.seats[idx].x; a.homeY = a.y = rm.seats[idx].y; }
+              });
+            } else if (rm.id === 'finanzas') {
+              FIXED_FINANCE_TEAM.forEach((ag, idx) => {
+                const a = state.actors.get(normalizeTag(ag.etiqueta));
+                if (a && rm.seats[idx]) { a.homeX = a.x = rm.seats[idx].x; a.homeY = a.y = rm.seats[idx].y; }
+              });
+            } else if (rm.kind === 'dynamic') {
+              (rm.agents || []).forEach((ag, idx) => {
+                const a = state.actors.get(normalizeTag(ag.etiqueta));
+                const s = rm.seats[idx % rm.seats.length];
+                if (a && s) { a.homeX = a.x = s.x; a.homeY = a.y = s.y; }
+              });
+            }
+            state.floorplanOverrides[rm.id] = { x: rm.x, y: rm.y, w: rm.w, h: rm.h };
+          }
+          return;
+        }
 
         if (activePointers.size === 2) {
           const pts = Array.from(activePointers.values());
@@ -4869,6 +5534,11 @@
 
       function endPointer(e) {
         activePointers.delete(e.pointerId);
+        if (editDragState) {
+          editDragState = null;
+          isDragging = false;
+          return;
+        }
         if (activePointers.size < 2) lastPinchDist = 0;
         if (activePointers.size === 0) {
           if (isDragging && !dragMoved) {
@@ -4891,8 +5561,15 @@
       viewportEl.addEventListener('dblclick', () => fitCameraToOffice());
 
       function handleCanvasClick(sx, sy) {
+        if (state.editMode) return;
+        const wpt = screenToWorldXY(sx, sy);
+        const hitRoom = [...state.roomLayouts].reverse().find(rm =>
+          rm.id !== 'cafe' &&
+          wpt.x >= rm.x && wpt.x <= rm.x + rm.w && wpt.y >= rm.y && wpt.y <= rm.y + rm.h
+        );
+
         let hitActor = null;
-        let minDist = 42;
+        let minDist = 36;
         state.actors.forEach(actor => {
           const roomZ = actor.sala_id === 'director' ? 0.14 : (actor.sala_id === 'finanzas' ? 0.08 : 0);
           const sp = worldToScreen(actor.x, actor.y, roomZ + 0.55);
@@ -4903,24 +5580,14 @@
           }
         });
 
-        // Si hace clic en el área de Finanzas y Legal (o en cualquiera de sus 4 agentes)
-        if (hitActor && hitActor.sala_id === 'finanzas') {
-          openFinancesRoom();
+        if (hitRoom) {
+          openRoomById(hitRoom.id);
           return;
         }
-
         if (hitActor) {
           openAgentPopover(hitActor, sx, sy);
           return;
         }
-
-        const wpt = screenToWorldXY(sx, sy);
-        const finRoom = state.roomLayouts.find(r => r.id === 'finanzas');
-        if (finRoom && wpt.x >= finRoom.x && wpt.x <= finRoom.x + finRoom.w && wpt.y >= finRoom.y && wpt.y <= finRoom.y + finRoom.h) {
-          openFinancesRoom();
-          return;
-        }
-
         closeAgentPopover();
       }
 
@@ -5140,6 +5807,17 @@
         `;
 
         const aportes = Array.isArray(resp.aportes) ? resp.aportes : [];
+        const isCouncilDebate = (resp.destino === 'consejo' || aportes.length > 1) && (Array.isArray(resp.debate_individual) && resp.debate_individual.length > 1);
+
+        if (isCouncilDebate) {
+          html += `
+            <button type="button" class="btn debate-toggle-btn" id="btn-toggle-debate-thoughts">
+              <span>${state.showDebateThoughts ? 'Ocultar pensamientos individuales' : '¿Quieres ver qué pensó cada uno? (' + aportes.length + ')'}</span>
+            </button>
+          `;
+        }
+
+        if (!isCouncilDebate || state.showDebateThoughts) {
         aportes.forEach(ap => {
           const ag = getAgentByTag(ap.etiqueta);
           const color = ap.color || (ag ? ag.color : '#38bdf8');
@@ -5178,8 +5856,17 @@
             </article>
           `;
         });
+        }
 
         container.innerHTML = html;
+
+        const debateToggle = $('btn-toggle-debate-thoughts');
+        if (debateToggle) {
+          debateToggle.addEventListener('click', () => {
+            state.showDebateThoughts = !state.showDebateThoughts;
+            renderResponsesTab(container);
+          });
+        }
 
         container.querySelectorAll('[data-speak-key]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -5541,25 +6228,28 @@
         sendBtn.disabled = true;
         sendBtn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border-color:rgba(255,255,255,0.28);border-top-color:#fff;"></div>';
 
-        // 1. Mover personajes convocados desde café / puestos y activar haces de energía
+        // 1. Si no fue auto-route, mover personajes convocados ahora y activar haces
         const directorActor = state.actors.get('@director');
         if (directorActor) {
           directorActor.status = 'trabajando';
-          directorActor.statusLabel = 'Coordinando';
+          directorActor.statusLabel = resolution.auto_route ? 'Enrutando...' : 'Coordinando';
           directorActor.lastActiveTs = Date.now();
         }
 
         state.activeBeams = [];
-        resolution.agents.forEach((ag, idx) => {
-          const actor = state.actors.get(normalizeTag(ag.etiqueta));
-          if (actor) {
-            const isMeeting = ag.sala === 'El Consejo' && resolution.agents.length > 1;
-            recallActorToDesk(actor, isMeeting ? 'en reunión' : 'trabajando', isMeeting ? 'En reunión' : 'Trabajando');
-            if (actor.tag !== '@director') {
-              state.activeBeams.push({ tag: actor.tag, phase: idx * 0.22, alpha: 0.9 });
+        if (!resolution.auto_route) {
+          const isCouncilMulti = resolution.agents.some(a => a.sala_id === 'consejo') && resolution.agents.length > 1;
+          if (isCouncilMulti) sendCouncilToMeetingRoom();
+          resolution.agents.forEach((ag, idx) => {
+            const actor = state.actors.get(normalizeTag(ag.etiqueta));
+            if (actor) {
+              if (!isCouncilMulti) recallActorToDesk(actor, 'trabajando', 'Trabajando');
+              if (actor.tag !== '@director') {
+                state.activeBeams.push({ tag: actor.tag, phase: idx * 0.22, alpha: 0.9 });
+              }
             }
-          }
-        });
+          });
+        }
 
         openDrawerTab('responses');
         renderDrawerContent();
@@ -5587,14 +6277,37 @@
             fecha = data.fecha || fecha;
           }
 
-          // 2. Actualizar resultados y estados flotantes ("te necesita" / "listo" / "alerta")
+          // 2. Pulso de luz del Director ÚNICAMENTE hacia la sala destino
+          const destId = respuesta.destino || 'consejo';
+          state.activeBeams = [];
+          const destAgents = respuesta.aportes || [];
+          if (destId === 'consejo' && destAgents.length > 1) {
+            sendCouncilToMeetingRoom();
+            state.meetingDebate = {
+              fecha,
+              prompt: msg,
+              resumen: respuesta.director_resumen || respuesta.resumen_director,
+              debate: respuesta.debate_individual || destAgents.map(a => ({
+                agente: a.nombre, etiqueta: a.etiqueta, color: a.color, resumen_pensamiento: a.contenido
+              }))
+            };
+          }
+          destAgents.forEach((ap, idx) => {
+            const tg = normalizeTag(ap.etiqueta);
+            if (tg !== '@director') {
+              state.activeBeams.push({ tag: tg, phase: idx * 0.22, alpha: 0.92 });
+            }
+          });
+
+          state.showDebateThoughts = false;
           state.currentResponse = respuesta;
           state.currentPrompt = msg;
           state.currentTimestamp = fecha;
           state.history.unshift({
             fecha,
             usuario_mensaje: msg,
-            destinatario: resolution.label,
+            destinatario: respuesta.destinatario || resolution.label,
+            destino: destId,
             respuesta
           });
           if (state.history.length > 35) state.history.length = 35;
@@ -5705,7 +6418,10 @@
         const draft = state.suggestedDraft;
         if (!draft) return;
         $('preview-room-name').value = draft.sala || 'Mesa Técnica';
-        $('preview-room-color').value = /^#[0-9a-fA-F]{6}$/.test(draft.color) ? draft.color : '#22d3ee';
+        $('preview-room-color').value = /^#[0-9a-fA-F]{6}$/.test(draft.color_acento || draft.color) ? (draft.color_acento || draft.color) : '#22d3ee';
+        $('preview-room-template').value = draft.plantilla || 'ejecutiva';
+        $('preview-room-desks').value = Math.min(6, Math.max(1, Number(draft.cantidad_escritorios || draft.escritorios || (draft.agentes || []).length || 3)));
+        renderHireMiniPreview();
 
         const list = $('suggested-agents-list');
         list.innerHTML = (draft.agentes || []).map((ag, idx) => `
@@ -5743,6 +6459,10 @@
         if (!draft) return;
         draft.sala = $('preview-room-name').value.trim() || 'Mesa Técnica';
         draft.color = $('preview-room-color').value || '#22d3ee';
+        draft.color_acento = draft.color;
+        draft.plantilla = $('preview-room-template').value || 'ejecutiva';
+        draft.cantidad_escritorios = Math.min(6, Math.max(1, Number($('preview-room-desks').value || 3)));
+        draft.escritorios = draft.cantidad_escritorios;
         const cards = $('suggested-agents-list').querySelectorAll('.suggested-agent-card');
         draft.agentes = Array.from(cards).map((card, idx) => ({
           id: (draft.agentes[idx] && draft.agentes[idx].id) || `${slugify(draft.sala)}-${idx + 1}-${Date.now().toString(36)}`,
@@ -5796,7 +6516,11 @@
           sala_id: finalId,
           sala: draft.sala,
           room_tag: '@mesa_' + finalId.replace(/-/g, '_'),
+          plantilla: draft.plantilla || 'ejecutiva',
           color: draft.color,
+          color_acento: draft.color_acento || draft.color,
+          escritorios: draft.escritorios || draft.cantidad_escritorios || uniqueAgents.length,
+          cantidad_escritorios: draft.escritorios || draft.cantidad_escritorios || uniqueAgents.length,
           estado_fijo: false,
           agentes: uniqueAgents
         };
@@ -6757,8 +7481,322 @@
       }
 
       /* =========================================================================
+       * EDITOR DE PLANO DIGITAL, VISTA PREVIA DE PLANTILLAS Y MOLDE UNIVERSAL
+       * ========================================================================= */
+      function toggleEditMode(force) {
+        state.editMode = typeof force === 'boolean' ? force : !state.editMode;
+        document.body.classList.toggle('edit-mode', state.editMode);
+        $('btn-edit-plan').classList.toggle('editor-active', state.editMode);
+        $('editor-toolbar').classList.toggle('open', state.editMode);
+        if (state.editMode) {
+          closeAgentPopover();
+          toast('Modo Editar plano activo: arrastra salas o usa su esquina para redimensionar.', 'info', 3400);
+        }
+      }
+
+      function saveFloorplan() {
+        localStorage.setItem(STORAGE_KEYS.FLOORPLAN, JSON.stringify(state.floorplanOverrides));
+        toggleEditMode(false);
+        toast('Plano digital guardado en este navegador.', 'success', 2600);
+      }
+
+      function resetFloorplan() {
+        state.floorplanOverrides = {};
+        localStorage.removeItem(STORAGE_KEYS.FLOORPLAN);
+        rebuildOfficeLayout(true);
+        toast('Diseño del plano restablecido.', 'info', 2600);
+      }
+
+      function renderHireMiniPreview() {
+        const box = $('hire-mini-preview');
+        if (!box) return;
+        const tpl = $('preview-room-template').value || 'ejecutiva';
+        const desks = Math.min(6, Math.max(1, Number($('preview-room-desks').value || 3)));
+        const color = $('preview-room-color').value || '#22d3ee';
+        const name = $('preview-room-name').value.trim() || 'Nueva Sala';
+        $('preview-meta-label').textContent = `${tpl.replace('_', ' ')} · ${desks} escritorios`;
+
+        const desksSvg = [];
+        if (tpl === 'mesa_redonda') {
+          desksSvg.push(`<ellipse cx="160" cy="64" rx="52" ry="26" fill="${hexToRgba(color, 0.16)}" stroke="${color}" stroke-width="1.6"/>`);
+          for (let i = 0; i < desks; i++) {
+            const ang = (i / desks) * Math.PI * 2 - Math.PI / 2;
+            desksSvg.push(`<circle cx="${160 + Math.cos(ang) * 68}" cy="${64 + Math.sin(ang) * 38}" r="7" fill="${color}" opacity="0.88"/>`);
+          }
+        } else {
+          const cols = Math.min(3, desks);
+          for (let i = 0; i < desks; i++) {
+            const r = Math.floor(i / 3);
+            const c = i % 3;
+            const x = 68 + c * (184 / Math.max(1, cols)) + (cols === 1 ? 70 : (cols === 2 ? 26 : 0));
+            const y = desks > 3 ? (36 + r * 46) : 52;
+            desksSvg.push(`<rect x="${x}" y="${y}" width="38" height="22" rx="5" fill="${hexToRgba(color, 0.2)}" stroke="${color}" stroke-width="1.2"/>`);
+            desksSvg.push(`<circle cx="${x + 19}" cy="${y - 6}" r="4.5" fill="#e2e8f0"/>`);
+          }
+        }
+
+        const deco = tpl === 'laboratorio_tech'
+          ? `<rect x="44" y="10" width="232" height="10" rx="3" fill="${hexToRgba(color, 0.35)}"/>`
+          : (tpl === 'estudio_creativo'
+            ? `<circle cx="38" cy="28" r="10" fill="${hexToRgba(color, 0.28)}" stroke="${color}"/>`
+            : (tpl === 'archivo_datos'
+              ? `<rect x="256" y="20" width="38" height="68" rx="4" fill="rgba(255,255,255,0.06)" stroke="${color}"/>`
+              : ''));
+
+        box.innerHTML = `
+          <svg viewBox="0 0 320 120" width="100%" height="100%">
+            <rect x="14" y="10" width="292" height="100" rx="14" fill="rgba(14,18,32,0.85)" stroke="${hexToRgba(color, 0.55)}" stroke-width="1.4"/>
+            ${deco}
+            ${desksSvg.join('')}
+            <text x="160" y="102" text-anchor="middle" fill="${color}" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">${escapeHtml(name.toUpperCase())}</text>
+          </svg>
+        `;
+      }
+
+      function openRoomById(roomId) {
+        if (roomId === 'finanzas') {
+          openFinancesRoom();
+          return;
+        }
+        if (roomId === 'cafe') return;
+
+        const rm = state.roomLayouts.find(r => r.id === roomId);
+        if (!rm) return;
+
+        focusCameraOnWorld(rm.x + rm.w / 2, rm.y + rm.h / 2, 1.24);
+        state.activeUniversalRoomId = roomId;
+
+        setTimeout(() => {
+          renderUniversalRoomModal(rm);
+          $('modal-room-universal').classList.add('open');
+        }, 190);
+      }
+
+      function closeUniversalRoomModal() {
+        stopSpeech();
+        state.activeUniversalRoomId = null;
+        $('modal-room-universal').classList.remove('open');
+        fitCameraToOffice();
+      }
+
+      function renderUniversalRoomModal(rm) {
+        const icon = $('uni-room-icon');
+        const title = $('uni-room-title');
+        const sub = $('uni-room-subtitle');
+        const actions = $('uni-room-head-actions');
+        const body = $('uni-room-body');
+        const shell = $('uni-room-shell');
+
+        shell.style.borderColor = hexToRgba(rm.color, 0.38);
+        icon.style.background = hexToRgba(rm.color, 0.2);
+        icon.style.borderColor = hexToRgba(rm.color, 0.5);
+        icon.style.color = rm.color;
+        icon.innerHTML = rm.id === 'director' ? SVG.crown : SVG.at;
+        title.textContent = rm.name;
+        sub.textContent = rm.subtitle || '';
+
+        actions.innerHTML = `
+          <button type="button" class="icon-btn" id="btn-close-uni-room" style="width:34px;height:34px;border-radius:10px;" title="Cerrar sala">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        `;
+        $('btn-close-uni-room').addEventListener('click', closeUniversalRoomModal);
+
+        if (rm.id === 'director') {
+          body.className = 'room-shell-body';
+          const recentOrders = state.history.slice(0, 8);
+          body.innerHTML = `
+            <div class="room-panel-box">
+              <strong style="font-size:13px;">@director — Enlace Ejecutivo</strong>
+              <p style="font-size:12px;color:var(--text-muted);line-height:1.5;">Coordina las salas fijas y dinámicas. Cuando escribes sin @etiqueta en el chat principal, enruta automáticamente tu orden hacia la sala ideal en una sola llamada.</p>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;margin-top:6px;">Historial reciente de enrutamientos</div>
+              <div class="room-chat-feed">
+                ${recentOrders.length ? recentOrders.map(h => `
+                  <div class="history-card" style="cursor:default;">
+                    <div class="history-meta"><span style="color:#7dd3fc;">${escapeHtml(h.destinatario || '@auto')}</span><span>${escapeHtml(formatTime(h.fecha))}</span></div>
+                    <div class="history-msg">${escapeHtml(h.usuario_mensaje || '')}</div>
+                  </div>
+                `).join('') : '<p style="font-size:12px;color:var(--text-dim);">Aún no hay órdenes registradas.</p>'}
+              </div>
+            </div>
+            <div class="room-panel-box">
+              <strong style="font-size:13px;">Chat directo 1 a 1 con @director</strong>
+              <div class="room-chat-feed" id="uni-dir-feed">
+                ${state.currentResponse ? `<div class="fin-msg" style="border-left-color:#38bdf8;"><div class="fin-msg-head"><span class="fin-msg-who" style="color:#38bdf8;">@director</span><button type="button" class="speak-btn" id="btn-uni-dir-speak">${SVG.speaker}<span>Escuchar</span></button></div><div class="fin-msg-body">${escapeHtml(state.currentResponse.director_resumen || state.currentResponse.resumen_director || '')}</div></div>` : '<p style="font-size:12px;color:var(--text-dim);">Envía un mensaje directo para hablar solo con el Director.</p>'}
+              </div>
+              <div class="fin-input-row" style="margin-top:auto;">
+                <textarea id="uni-dir-input" rows="2" class="textarea" style="min-height:48px;" placeholder="Escribe directo a @director..."></textarea>
+                <button type="button" class="btn btn-primary" id="btn-uni-dir-send" style="height:48px;">Enviar</button>
+              </div>
+            </div>
+          `;
+          const sp = $('btn-uni-dir-speak');
+          if (sp && state.currentResponse) {
+            sp.addEventListener('click', () => toggleSpeak('uni-dir', state.currentResponse.director_resumen || state.currentResponse.resumen_director));
+          }
+          $('btn-uni-dir-send').addEventListener('click', async () => {
+            const val = $('uni-dir-input').value.trim();
+            if (!val) return;
+            closeUniversalRoomModal();
+            chatInput.value = `@director ${val}`;
+            sendMessage();
+          });
+          return;
+        }
+
+        if (rm.id === 'consejo') {
+          body.className = 'room-shell-body single';
+          body.innerHTML = `
+            <div class="room-panel-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:13.5px;">Los 5 Primordiales en sus puestos base</strong>
+                <button type="button" class="btn btn-primary" id="btn-summon-council-meeting" style="height:34px;font-size:12px;">Convocar a Sala de Reuniones</button>
+              </div>
+              <div class="room-desks-grid">
+                ${FIXED_COUNCIL.map(a => `
+                  <div class="room-desk-card" style="border-top:2px solid ${escapeHtml(a.color)};">
+                    <div class="room-desk-top">
+                      <div class="room-desk-av" style="background:${hexToRgba(a.color, 0.2)};color:${escapeHtml(a.color)};">${escapeHtml(a.nombre.slice(0, 2).toUpperCase())}</div>
+                      <div>
+                        <div style="font-size:13px;font-weight:700;">${escapeHtml(a.nombre)}</div>
+                        <div style="font-family:var(--font-mono);font-size:10px;color:${escapeHtml(a.color)};">${escapeHtml(a.etiqueta)}</div>
+                      </div>
+                    </div>
+                    <p style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">${escapeHtml(a.rol)}</p>
+                    <button type="button" class="tiny-btn" data-uni-tag="${escapeHtml(a.etiqueta)}">${SVG.at} Escribirle directo</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          $('btn-summon-council-meeting').addEventListener('click', () => {
+            sendCouncilToMeetingRoom();
+            closeUniversalRoomModal();
+            openRoomById('reuniones');
+            toast('Los 5 asesores caminan a la Sala de Reuniones', 'info', 2500);
+          });
+          body.querySelectorAll('[data-uni-tag]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              closeUniversalRoomModal();
+              insertTagIntoChat(btn.dataset.uniTag);
+            });
+          });
+          return;
+        }
+
+        if (rm.id === 'reuniones') {
+          body.className = 'room-shell-body single';
+          const deb = state.meetingDebate || (state.currentResponse && state.currentResponse.debate_individual && state.currentResponse.debate_individual.length
+            ? {
+                fecha: state.currentTimestamp,
+                prompt: state.currentPrompt,
+                resumen: state.currentResponse.director_resumen || state.currentResponse.resumen_director,
+                debate: state.currentResponse.debate_individual
+              }
+            : null);
+
+          body.innerHTML = `
+            <div class="room-panel-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:13.5px;">Última deliberación en Sala de Reuniones</strong>
+                ${deb ? `<button type="button" class="btn debate-toggle-btn" id="btn-meet-toggle" style="width:auto;margin:0;height:34px;font-size:12px;">${state.showDebateThoughts ? 'Ocultar pensamientos' : 'Ver qué pensó cada uno'}</button>` : ''}
+              </div>
+              ${deb ? `
+                <div class="director-card">
+                  <div class="director-card-head"><span class="director-label">${SVG.crown}<span>Resumen del Director</span></span><span style="font-family:var(--font-mono);font-size:10px;color:#94a3b8;">${escapeHtml(formatDateTime(deb.fecha))}</span></div>
+                  <div style="font-size:12px;color:#94a3b8;font-style:italic;margin-bottom:6px;">"${escapeHtml(deb.prompt || '')}"</div>
+                  <div class="director-summary">${escapeHtml(deb.resumen || '')}</div>
+                </div>
+                <div id="meet-debate-list" style="display:${state.showDebateThoughts ? 'flex' : 'none'};flex-direction:column;gap:8px;margin-top:6px;">
+                  ${(deb.debate || []).map((d, idx) => `
+                    <div class="debate-item" style="border-left-color:${escapeHtml(d.color || '#818cf8')};animation-delay:${idx * 0.14}s;">
+                      <div style="font-family:var(--font-mono);font-size:10.5px;color:${escapeHtml(d.color || '#c7d2fe')};font-weight:700;">${escapeHtml(d.agente || d.etiqueta)} (${escapeHtml(d.etiqueta)})</div>
+                      <div style="font-size:12.5px;color:#e2e8f0;margin-top:4px;line-height:1.45;">${escapeHtml(d.resumen_pensamiento || '')}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<p style="font-size:12.5px;color:var(--text-dim);">Aún no se ha registrado un debate. Escribe una consulta a @consejo o deja que el Director enrute una orden.</p>'}
+            </div>
+          `;
+          const tBtn = $('btn-meet-toggle');
+          if (tBtn) {
+            tBtn.addEventListener('click', () => {
+              state.showDebateThoughts = !state.showDebateThoughts;
+              renderUniversalRoomModal(rm);
+            });
+          }
+          return;
+        }
+
+        // Sala dinámica / Mesa Técnica
+        const roomNote = state.roomNotes[rm.id] || '';
+        body.className = 'room-shell-body';
+        body.innerHTML = `
+          <div class="room-panel-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13px;">Plantilla: ${escapeHtml((rm.plantilla || 'ejecutiva').replace('_', ' '))} · ${rm.escritorios || (rm.agents || []).length} escritorios</strong>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-emerald" id="uni-dyn-pin" style="height:30px;font-size:11px;">${SVG.pin}<span>${rm.pinned ? 'Fijada' : 'Fijar'}</span></button>
+                <button type="button" class="btn btn-danger" id="uni-dyn-del" style="height:30px;font-size:11px;">${SVG.trash}<span>Despedir</span></button>
+              </div>
+            </div>
+            <div class="room-desks-grid">
+              ${(rm.agents || []).map(a => `
+                <div class="room-desk-card" style="border-top:2px solid ${escapeHtml(a.color || rm.color)};">
+                  <div class="room-desk-top">
+                    <div class="room-desk-av" style="background:${hexToRgba(a.color || rm.color, 0.2)};color:${escapeHtml(a.color || rm.color)};">${escapeHtml((a.nombre || 'AG').slice(0, 2).toUpperCase())}</div>
+                    <div>
+                      <div style="font-size:12.5px;font-weight:700;">${escapeHtml(a.nombre)}</div>
+                      <div style="font-family:var(--font-mono);font-size:10px;color:${escapeHtml(a.color || rm.color)};">${escapeHtml(a.etiqueta)}</div>
+                    </div>
+                  </div>
+                  <p style="font-size:11px;color:var(--text-muted);line-height:1.38;">${escapeHtml(a.rol)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="room-panel-box">
+            <strong style="font-size:13px;">Bloc interno y consulta rápida</strong>
+            <textarea id="uni-dyn-notes" class="textarea" style="min-height:110px;" placeholder="Notas internas, links o contexto propio de esta sala...">${escapeHtml(roomNote)}</textarea>
+            <div class="fin-input-row" style="margin-top:auto;">
+              <textarea id="uni-dyn-input" rows="2" class="textarea" style="min-height:46px;" placeholder="Preguntar a ${escapeHtml(rm.roomTag)}..."></textarea>
+              <button type="button" class="btn btn-primary" id="btn-uni-dyn-send" style="height:46px;">Convocar</button>
+            </div>
+          </div>
+        `;
+        $('uni-dyn-pin').addEventListener('click', () => pinDynamicRoom(rm.id));
+        $('uni-dyn-del').addEventListener('click', () => {
+          closeUniversalRoomModal();
+          openDeleteConfirm(rm.id);
+        });
+        $('uni-dyn-notes').addEventListener('input', e => {
+          state.roomNotes[rm.id] = e.target.value;
+          localStorage.setItem(STORAGE_KEYS.ROOM_NOTES, JSON.stringify(state.roomNotes));
+        });
+        $('btn-uni-dyn-send').addEventListener('click', () => {
+          const val = $('uni-dyn-input').value.trim();
+          if (!val) return;
+          closeUniversalRoomModal();
+          chatInput.value = `${rm.roomTag} ${val}`;
+          sendMessage();
+        });
+      }
+
+      /* =========================================================================
        * BUCLE PRINCIPAL DE ANIMACIÓN & ARRANQUE
        * ========================================================================= */
+      $('btn-recall-all').addEventListener('click', recallAllToDesks);
+      $('btn-edit-plan').addEventListener('click', () => toggleEditMode());
+      $('btn-save-plan').addEventListener('click', saveFloorplan);
+      $('btn-reset-plan').addEventListener('click', resetFloorplan);
+      $('btn-exit-plan').addEventListener('click', () => toggleEditMode(false));
+      $('modal-room-universal').addEventListener('click', e => {
+        if (e.target === $('modal-room-universal')) closeUniversalRoomModal();
+      });
+      ['preview-room-name', 'preview-room-template', 'preview-room-desks', 'preview-room-color'].forEach(id => {
+        $(id).addEventListener('input', renderHireMiniPreview);
+        $(id).addEventListener('change', renderHireMiniPreview);
+      });
       $('btn-mic').addEventListener('click', toggleSpeechRecognition);
       $('btn-close-finances').addEventListener('click', closeFinancesRoom);
       $('modal-finances').addEventListener('click', e => {
