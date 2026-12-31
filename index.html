@@ -1,0 +1,5068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Consejo — Oficina Virtual de Agentes de IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070c;
+      --bg-elevated: rgba(14, 16, 28, 0.62);
+      --glass: rgba(13, 16, 29, 0.56);
+      --glass-strong: rgba(11, 13, 24, 0.84);
+      --glass-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-soft: rgba(255, 255, 255, 0.06);
+      --border-glow: rgba(56, 189, 248, 0.38);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow-glass: 0 22px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --drawer-w: 410px;
+      --topbar-h: 64px;
+      --dock-bottom: 16px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Fondo ambiental animado Liquid Glass */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 45%, rgba(22, 28, 52, 0.38) 0%, rgba(7, 7, 12, 0.96) 72%),
+        var(--bg);
+    }
+
+    .aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.42;
+      animation: drift 22s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .aurora-1 {
+      width: 520px;
+      height: 520px;
+      top: -160px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 68%);
+    }
+
+    .aurora-2 {
+      width: 560px;
+      height: 560px;
+      bottom: -190px;
+      right: -120px;
+      background: radial-gradient(circle, rgba(129, 140, 248, 0.24), transparent 70%);
+      animation-duration: 28s;
+      animation-direction: alternate-reverse;
+    }
+
+    .aurora-3 {
+      width: 380px;
+      height: 380px;
+      top: 42%;
+      left: 36%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.14), transparent 72%);
+      animation-duration: 34s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(38px, -24px, 0) scale(1.08); }
+      100% { transform: translate3d(-26px, 32px, 0) scale(0.95); }
+    }
+
+    /* Superficie Liquid Glass reutilizable */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* Lienzo isométrico full-bleed */
+    #office-viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #office-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    #office-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Capa de controles flotantes sobre salas dinámicas */
+    #room-overlays {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .room-float-card {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px 5px 10px;
+      border-radius: 999px;
+      background: rgba(9, 12, 23, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+      transition: border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .room-float-card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .room-float-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .room-float-name {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .room-float-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .room-float-badge.pinned {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .room-float-badge.temp {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .room-float-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .room-float-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .room-float-btn.pin:hover {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .room-float-btn.pin.is-pinned {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #6ee7b7;
+    }
+
+    .room-float-btn.fire {
+      padding: 0 6px;
+      color: #fda4af;
+    }
+
+    .room-float-btn.fire:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #ffe4e6;
+    }
+
+    /* Barra superior */
+    .topbar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      height: var(--topbar-h);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      border-radius: 20px;
+      transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.drawer-open .topbar {
+      right: calc(var(--drawer-w) + 26px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hud-chip strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .dot-pulse.amber {
+      background: var(--accent-amber);
+      box-shadow: 0 0 10px var(--accent-amber);
+    }
+
+    .dot-pulse.cyan {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseRing 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .status-pill.connected {
+      border-color: rgba(16, 185, 129, 0.38);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    .status-pill.syncing {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+
+    .status-pill:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.85), rgba(99, 102, 241, 0.85));
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow: 0 6px 24px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.95), rgba(129, 140, 248, 0.95));
+      border-color: rgba(186, 230, 253, 0.7);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.36);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #6ee7b7;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.26);
+      border-color: rgba(16, 185, 129, 0.65);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.26);
+      border-color: rgba(244, 63, 94, 0.62);
+      color: #fff1f2;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .unread-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #050810;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+
+    /* Controles flotantes de cámara (inferior izquierda) */
+    .canvas-controls {
+      position: fixed;
+      left: 14px;
+      bottom: 132px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .canvas-controls .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border-color: transparent;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .canvas-controls .icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Leyenda compacta de estados */
+    .state-legend {
+      position: fixed;
+      left: 14px;
+      top: 90px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      pointer-events: auto;
+      opacity: 0.92;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Popover inspector de agente */
+    #agent-popover {
+      position: fixed;
+      z-index: 26;
+      width: 272px;
+      padding: 14px;
+      border-radius: 16px;
+      display: none;
+      user-select: text;
+      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #agent-popover.open {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pop-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pop-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pop-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .pop-name {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .pop-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .pop-role {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .pop-meta {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .pop-snippet {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    .pop-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 7px;
+    }
+
+    .pop-actions .btn {
+      flex: 1;
+      height: 32px;
+      font-size: 11.5px;
+      padding: 0 10px;
+      border-radius: 10px;
+    }
+
+    /* Panel lateral derecho (Respuestas / Salas / Historial) */
+    .side-drawer {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: var(--drawer-w);
+      z-index: 25;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: text;
+    }
+
+    body.drawer-open .side-drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+    }
+
+    .drawer-tab {
+      height: 31px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .drawer-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-body::-webkit-scrollbar,
+    .pop-snippet::-webkit-scrollbar,
+    .modal-body::-webkit-scrollbar,
+    .autocomplete-list::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .drawer-body::-webkit-scrollbar-thumb,
+    .pop-snippet::-webkit-scrollbar-thumb,
+    .modal-body::-webkit-scrollbar-thumb,
+    .autocomplete-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+    }
+
+    /* Tarjeta Resumen Ejecutivo del Director */
+    .director-card {
+      position: relative;
+      padding: 15px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.68) 65%);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .director-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .director-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .director-summary {
+      font-size: 13px;
+      line-height: 1.56;
+      color: #e2e8f0;
+    }
+
+    .verdict-box {
+      margin-top: 11px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(7, 7, 12, 0.48);
+      border-left: 3px solid var(--accent);
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #f8fafc;
+    }
+
+    .verdict-box span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .steps-box {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .steps-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .step-item input {
+      margin-top: 2px;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+    }
+
+    .step-item.done {
+      opacity: 0.58;
+      text-decoration: line-through;
+    }
+
+    /* Tarjetas de aportes por agente */
+    .agent-card {
+      padding: 13px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--accent);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .agent-card:hover {
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .agent-card.highlighted {
+      box-shadow: 0 0 0 1px var(--accent), 0 0 26px rgba(56, 189, 248, 0.2);
+    }
+
+    .agent-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .agent-card-id {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .agent-mini-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .agent-card-name {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .agent-card-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    .state-badge.te-necesita {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .state-badge.alerta {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.42);
+      background: rgba(244, 63, 94, 0.14);
+    }
+
+    .state-badge.listo {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.38);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .state-badge.trabajando {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .state-badge.cafe {
+      color: #fdba74;
+      border-color: rgba(217, 119, 6, 0.4);
+      background: rgba(217, 119, 6, 0.14);
+    }
+
+    .agent-card-headline {
+      margin-top: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.38;
+    }
+
+    .agent-card-body {
+      margin-top: 6px;
+      font-size: 12.3px;
+      line-height: 1.54;
+      color: #cbd5e1;
+    }
+
+    .agent-card-points {
+      margin-top: 8px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.8px;
+      line-height: 1.44;
+      color: #94a3b8;
+    }
+
+    .agent-card-foot {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tiny-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tiny-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    /* Tarjetas de Salas */
+    .room-list-card {
+      padding: 13px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .room-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .room-list-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .room-members {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .member-pill:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .room-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .room-actions-row .btn {
+      height: 30px;
+      font-size: 11px;
+      padding: 0 10px;
+      border-radius: 9px;
+    }
+
+    /* Historial */
+    .history-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .history-msg {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .history-preview {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Estado vacío y carga */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state svg {
+      width: 34px;
+      height: 34px;
+      opacity: 0.55;
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      line-height: 1.5;
+      max-width: 290px;
+    }
+
+    .loading-card {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.2px solid rgba(56, 189, 248, 0.22);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Barra de Chat fija inferior */
+    .chat-dock {
+      position: fixed;
+      left: 50%;
+      bottom: var(--dock-bottom);
+      transform: translateX(-50%);
+      width: min(780px, calc(100vw - 28px));
+      z-index: 22;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.drawer-open .chat-dock {
+      left: calc((100vw - var(--drawer-w) - 14px) / 2);
+      width: min(740px, calc(100vw - var(--drawer-w) - 44px));
+    }
+
+    .quick-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 0;
+      scrollbar-width: none;
+    }
+
+    .quick-tags::-webkit-scrollbar { display: none; }
+
+    .tag-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(11, 14, 26, 0.72);
+      backdrop-filter: blur(10px);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tag-chip:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .tag-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .chat-box {
+      position: relative;
+      padding: 10px 10px 10px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .chat-box:focus-within {
+      border-color: rgba(56, 189, 248, 0.48);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    #chat-input {
+      flex: 1;
+      min-height: 28px;
+      max-height: 118px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      resize: none;
+      padding: 5px 0;
+      user-select: text;
+    }
+
+    #chat-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.3);
+    }
+
+    .send-btn:hover:not(:disabled) {
+      transform: translateY(-1px) scale(1.03);
+      filter: brightness(1.08);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Autocompletado @ */
+    #autocomplete-popup {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      border-radius: 16px;
+      overflow: hidden;
+      display: none;
+      z-index: 30;
+    }
+
+    #autocomplete-popup.open {
+      display: block;
+      animation: popIn 0.15s ease;
+    }
+
+    .autocomplete-header {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .autocomplete-list {
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ac-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.12s ease;
+    }
+
+    .ac-item:hover,
+    .ac-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .ac-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ac-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .ac-tag {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .ac-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ac-room {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-dim);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    /* Modales Liquid Glass */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 4, 10, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      user-select: text;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      width: min(600px, 100%);
+      max-height: min(88vh, 760px);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-sm {
+      width: min(440px, 100%);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 7, 15, 0.65);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+
+    .input.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .form-hint {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: #a7f3d0;
+    }
+
+    .conn-result {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      display: none;
+    }
+
+    .conn-result.show { display: block; }
+    .conn-result.ok {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      color: #a7f3d0;
+    }
+    .conn-result.err {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fecdd3;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .example-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .example-chip:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+    }
+
+    .suggested-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .suggested-agent-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggested-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .color-input {
+      width: 38px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+      margin-right: auto;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent-emerald);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Toasts */
+    #toast-container {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #f8fafc;
+      background: rgba(11, 14, 26, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+      animation: toastIn 0.22s ease;
+      max-width: min(92vw, 480px);
+    }
+
+    .toast.success { border-color: rgba(16, 185, 129, 0.45); color: #d1fae5; }
+    .toast.error { border-color: rgba(244, 63, 94, 0.5); color: #ffe4e6; }
+    .toast.info { border-color: rgba(56, 189, 248, 0.42); color: #e0f2fe; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Responsive móvil y tablet */
+    @media (max-width: 1120px) {
+      .hud-stats { display: none; }
+    }
+
+    @media (max-width: 900px) {
+      :root {
+        --topbar-h: 58px;
+        --dock-bottom: 12px;
+      }
+
+      body.drawer-open .topbar {
+        right: 14px;
+      }
+
+      body.drawer-open .chat-dock {
+        left: 50%;
+        width: calc(100vw - 24px);
+      }
+
+      .side-drawer {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        height: 68vh;
+        transform: translateY(calc(100% + 24px));
+      }
+
+      body.drawer-open .side-drawer {
+        transform: translateY(0);
+      }
+
+      .state-legend {
+        display: none;
+      }
+
+      .canvas-controls {
+        bottom: 124px;
+        left: 10px;
+      }
+
+      .brand-text p {
+        display: none;
+      }
+
+      .btn-hire-label {
+        display: none;
+      }
+
+      #btn-hire {
+        width: 38px;
+        padding: 0;
+      }
+
+      .suggested-row {
+        grid-template-columns: 1fr auto;
+      }
+
+      .suggested-row .tag-field {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        padding: 0 10px;
+        gap: 8px;
+      }
+
+      .brand-text h1 { font-size: 14px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+      .status-pill { padding: 0 9px; font-size: 9.5px; }
+      .status-pill .status-text { display: none; }
+      .icon-btn, #btn-hire { width: 34px; height: 34px; }
+      .chat-dock { width: calc(100vw - 20px); }
+    }
+  </style>
+</head>
+<body class="drawer-open">
+  <!-- Fondo ambiental animado -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+  </div>
+
+  <!-- Escenario isométrico 2.5D -->
+  <div id="office-viewport" aria-label="Mapa isométrico de la Oficina Virtual El Consejo">
+    <canvas id="office-canvas"></canvas>
+  </div>
+
+  <!-- Controles flotantes anclados a salas dinámicas -->
+  <div id="room-overlays"></div>
+
+  <!-- Barra superior Liquid Glass -->
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+          <circle cx="12" cy="12" r="3" fill="rgba(56,189,248,0.28)" />
+          <line x1="12" y1="2" x2="12" y2="9" />
+          <line x1="21" y1="7" x2="14.6" y2="10.5" />
+          <line x1="3" y1="7" x2="9.4" y2="10.5" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>EL CONSEJO</h1>
+        <p>Oficina Virtual de Agentes de IA</p>
+      </div>
+    </div>
+
+    <div class="hud-stats" aria-live="polite">
+      <div class="hud-chip">
+        <span class="dot-pulse" id="hud-dot-active"></span>
+        <span>Activos</span>
+        <strong id="hud-active-count">6</strong>
+      </div>
+      <div class="hud-chip">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+          <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+          <line x1="6" y1="2" x2="6" y2="4" />
+          <line x1="10" y1="2" x2="10" y2="4" />
+          <line x1="14" y1="2" x2="14" y2="4" />
+        </svg>
+        <span>En café</span>
+        <strong id="hud-coffee-count">0</strong>
+      </div>
+      <div class="hud-chip">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>Mesas</span>
+        <strong id="hud-rooms-count">0</strong>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="status-pill" class="status-pill" type="button" title="Estado de conexión con Google Apps Script">
+        <span class="dot-pulse amber" id="status-dot"></span>
+        <span class="status-text" id="status-text">MODO DEMO</span>
+      </button>
+
+      <button id="btn-hire" class="btn btn-primary" type="button" title="Contratar Mesa Técnica">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <line x1="19" y1="8" x2="19" y2="14" />
+          <line x1="22" y1="11" x2="16" y2="11" />
+        </svg>
+        <span class="btn-hire-label">+ Contratar Mesa Técnica</span>
+      </button>
+
+      <button id="btn-toggle-drawer" class="icon-btn" type="button" title="Mostrar u ocultar panel de respuestas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <line x1="15" y1="3" x2="15" y2="21" />
+        </svg>
+        <span id="unread-badge" class="unread-badge" style="display:none;">0</span>
+      </button>
+
+      <button id="btn-settings" class="icon-btn" type="button" title="Configuración de Backend (Apps Script)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Leyenda compacta -->
+  <aside class="state-legend glass" aria-label="Leyenda de estados">
+    <div class="legend-item"><span class="legend-dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span>Trabajando / En reunión</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span>Te necesita / Alerta</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#10b981;box-shadow:0 0 8px #10b981;"></span>Listo</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#d97706;box-shadow:0 0 8px #d97706;"></span>Descansando / Café</div>
+  </aside>
+
+  <!-- Controles de cámara -->
+  <div class="canvas-controls glass" aria-label="Controles de cámara">
+    <button id="btn-zoom-in" class="icon-btn" type="button" title="Acercar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+    </button>
+    <button id="btn-zoom-out" class="icon-btn" type="button" title="Alejar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+    </button>
+    <button id="btn-fit-cam" class="icon-btn" type="button" title="Encuadrar toda la oficina">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+        <path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+      </svg>
+    </button>
+    <button id="btn-coffee-break" class="icon-btn" type="button" title="Enviar agentes inactivos a la Zona de Café">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+        <line x1="6" y1="2" x2="6" y2="4" /><line x1="10" y1="2" x2="10" y2="4" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Popover Inspector de Agente -->
+  <div id="agent-popover" class="glass-strong" role="dialog" aria-label="Información del agente"></div>
+
+  <!-- Panel lateral derecho Liquid Glass -->
+  <aside id="side-drawer" class="side-drawer glass-strong" aria-label="Panel de control del Consejo">
+    <div class="drawer-header">
+      <div class="drawer-top-row">
+        <div class="drawer-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Centro de Mando</span>
+        </div>
+        <button id="btn-close-drawer" class="icon-btn" type="button" style="width:30px;height:30px;border-radius:9px;" title="Cerrar panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="drawer-tabs" role="tablist">
+        <button class="drawer-tab active" data-tab="responses" type="button" role="tab">Respuestas</button>
+        <button class="drawer-tab" data-tab="rooms" type="button" role="tab">Salas</button>
+        <button class="drawer-tab" data-tab="history" type="button" role="tab">Historial</button>
+      </div>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Barra de chat fija inferior con autocompletado @ -->
+  <div class="chat-dock">
+    <div id="quick-tags" class="quick-tags" aria-label="Etiquetas rápidas"></div>
+    <div class="chat-box glass-strong">
+      <div id="autocomplete-popup" class="glass-strong" role="listbox" aria-label="Sugerencias de etiquetas">
+        <div class="autocomplete-header">
+          <span>Convocar agente o mesa</span>
+          <span>↑↓ Enter / Tab</span>
+        </div>
+        <div id="autocomplete-list" class="autocomplete-list"></div>
+      </div>
+
+      <textarea
+        id="chat-input"
+        rows="1"
+        placeholder="Escribe @consejo, @fiscal, @ingeniero o tu orden para el Director..."
+        aria-label="Mensaje para los agentes"
+      ></textarea>
+
+      <button id="btn-send" class="send-btn" type="button" title="Enviar orden (Enter)">
+        <svg id="send-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Configuración (Engranaje SVG) -->
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal glass-strong modal-sm">
+      <div class="modal-head">
+        <div class="modal-title" id="settings-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" />
+          </svg>
+          <span>Conexión Backend</span>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-settings" type="button" style="width:30px;height:30px;border-radius:9px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="security-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Ninguna API Key se guarda ni expone en este navegador. La llave <strong>GEMINI_API_KEY</strong> reside únicamente en las Propiedades del Script de Google Apps Script.</span>
+        </div>
+
+        <div class="field">
+          <label for="gas-url-input">URL del Web App de Google Apps Script (/exec)</label>
+          <input
+            id="gas-url-input"
+            class="input mono"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            autocomplete="off"
+          />
+          <span class="form-hint">Se almacena solo en tu navegador (<code>localStorage</code>). Si lo dejas vacío, la oficina opera en <strong>Modo Demo local</strong>.</span>
+        </div>
+
+        <div id="conn-result" class="conn-result"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-clear-url" class="btn" type="button" style="margin-right:auto;">Usar Modo Demo</button>
+        <button id="btn-test-conn" class="btn" type="button">Probar conexión</button>
+        <button id="btn-save-url" class="btn btn-primary" type="button">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal + Contratar Mesa Técnica -->
+  <div id="modal-hire" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hire-title">
+    <div class="modal glass-strong">
+      <div class="modal-head">
+        <div class="modal-title" id="hire-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+          <span>Contratar Mesa Técnica</span>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-hire" type="button" style="width:30px;height:30px;border-radius:9px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="hire-step-1" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="field">
+            <label for="hire-topic-input">Tema o proyecto que necesita una sala dedicada</label>
+            <textarea id="hire-topic-input" class="textarea" placeholder="Ej. App en Apps Script para automatizar facturación, Campaña de fotografía editorial, Diseño de red local segura..."></textarea>
+          </div>
+
+          <div class="example-chips">
+            <button type="button" class="example-chip" data-topic="App en Apps Script">App en Apps Script</button>
+            <button type="button" class="example-chip" data-topic="Campaña de fotografía">Campaña de fotografía</button>
+            <button type="button" class="example-chip" data-topic="Diseño de red">Diseño de red</button>
+            <button type="button" class="example-chip" data-topic="Lanzamiento de producto SaaS">Lanzamiento SaaS</button>
+          </div>
+
+          <div class="field" style="max-width:210px;">
+            <label for="hire-count-select">Cantidad de especialistas</label>
+            <select id="hire-count-select" class="select">
+              <option value="2">2 especialistas</option>
+              <option value="3" selected>3 especialistas</option>
+              <option value="4">4 especialistas</option>
+              <option value="5">5 especialistas</option>
+            </select>
+          </div>
+
+          <div id="hire-error" class="conn-result err"></div>
+        </div>
+
+        <div id="hire-step-2" style="display:none;flex-direction:column;gap:14px;">
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+            <div class="field">
+              <label for="preview-room-name">Nombre de la nueva sala</label>
+              <input id="preview-room-name" class="input" type="text" maxlength="48" />
+            </div>
+            <div class="field">
+              <label for="preview-room-color">Color</label>
+              <input id="preview-room-color" class="color-input" type="color" value="#22d3ee" />
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Equipo sugerido (editable antes de contratar)</span>
+            <button id="btn-add-specialist" class="tiny-btn" type="button">+ Añadir agente</button>
+          </div>
+
+          <div id="suggested-agents-list" class="suggested-grid"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <label id="hire-pin-wrap" class="checkbox-row" style="display:none;">
+          <input id="hire-pin-checkbox" type="checkbox" />
+          <span>Fijar al edificio (Google Sheets)</span>
+        </label>
+        <button id="btn-hire-back" class="btn" type="button" style="display:none;">Volver</button>
+        <button id="btn-suggest-team" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+          </svg>
+          <span>Sugerir equipo</span>
+        </button>
+        <button id="btn-confirm-hire" class="btn btn-primary" type="button" style="display:none;">Contratar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmación de Despido -->
+  <div id="modal-confirm-delete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal glass-strong modal-sm">
+      <div class="modal-head">
+        <div class="modal-title" id="delete-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          </svg>
+          <span>Despedir Mesa Técnica</span>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-confirm-delete" type="button" style="width:30px;height:30px;border-radius:9px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-confirm-text" style="font-size:13px;line-height:1.55;color:#cbd5e1;"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal-confirm-delete" type="button">Cancelar</button>
+        <button id="btn-confirm-delete" class="btn btn-danger" type="button">Despedir mesa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * CONSTANTES, STORAGE E ICONOS SVG
+       * ========================================================================= */
+      const STORAGE_KEYS = {
+        GAS_URL: 'el_consejo_gas_url_v1',
+        DEMO_ROOMS: 'el_consejo_demo_rooms_v1',
+        DEMO_HISTORY: 'el_consejo_demo_history_v1',
+        CHECKLIST: 'el_consejo_checklist_v1'
+      };
+
+      const IDLE_TO_COFFEE_MS = 24000;
+
+      const FIXED_DIRECTOR = {
+        id: 'fixed-director',
+        sala: 'Sala del Director',
+        sala_id: 'director',
+        nombre: 'Director',
+        etiqueta: '@director',
+        rol: 'Enlace Ejecutivo y Coordinador General',
+        system_prompt:
+          'Coordinas a todas las salas y entregas un resumen ejecutivo claro con veredicto final.',
+        color: '#38bdf8',
+        estado_fijo: true,
+        isFixed: true
+      };
+
+      const FIXED_COUNCIL = [
+        {
+          id: 'fixed-fiscal',
+          sala: 'El Consejo',
+          sala_id: 'consejo',
+          nombre: 'Fiscal',
+          etiqueta: '@fiscal',
+          rol: 'Riesgos, fallos graves y puntos ciegos',
+          system_prompt: 'Detecta riesgos críticos, puntos ciegos y peores escenarios.',
+          color: '#f43f5e',
+          estado_fijo: true,
+          isFixed: true
+        },
+        {
+          id: 'fixed-ingeniero',
+          sala: 'El Consejo',
+          sala_id: 'consejo',
+          nombre: 'Ingeniero',
+          etiqueta: '@ingeniero',
+          rol: 'Primeros principios y arquitectura técnica',
+          system_prompt: 'Analiza viabilidad real, arquitectura, dependencias y lógica.',
+          color: '#22d3ee',
+          estado_fijo: true,
+          isFixed: true
+        },
+        {
+          id: 'fixed-ambicioso',
+          sala: 'El Consejo',
+          sala_id: 'consejo',
+          nombre: 'Ambicioso',
+          etiqueta: '@ambicioso',
+          rol: 'Escala, oportunidades y mayor retorno',
+          system_prompt: 'Busca apalancamiento, escala y máximo retorno del mismo esfuerzo.',
+          color: '#f59e0b',
+          estado_fijo: true,
+          isFixed: true
+        },
+        {
+          id: 'fixed-forastero',
+          sala: 'El Consejo',
+          sala_id: 'consejo',
+          nombre: 'Forastero',
+          etiqueta: '@forastero',
+          rol: 'Crítica externa sin filtro ni apego',
+          system_prompt: 'Cuestiona con ojos nuevos y sin apego emocional.',
+          color: '#a78bfa',
+          estado_fijo: true,
+          isFixed: true
+        },
+        {
+          id: 'fixed-ejecutor',
+          sala: 'El Consejo',
+          sala_id: 'consejo',
+          nombre: 'Ejecutor',
+          etiqueta: '@ejecutor',
+          rol: 'Pasos concretos, checklist y acción',
+          system_prompt: 'Convierte la estrategia en pasos inmediatos y checklist accionable.',
+          color: '#10b981',
+          estado_fijo: true,
+          isFixed: true
+        }
+      ];
+
+      const SVG = {
+        pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z"/></svg>',
+        trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+        lock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+        crown: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
+        locate: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>',
+        at: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>',
+        coffee: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        alert: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        chatEmpty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>'
+      };
+
+      /* =========================================================================
+       * ESTADO GLOBAL DE LA APLICACIÓN
+       * ========================================================================= */
+      const state = {
+        gasUrl: localStorage.getItem(STORAGE_KEYS.GAS_URL) || '',
+        connected: false,
+        syncing: false,
+        modelName: 'gemini-2.5-flash',
+        activeTab: 'responses',
+        dynamicRooms: [],
+        history: [],
+        currentResponse: null,
+        currentPrompt: '',
+        currentTimestamp: '',
+        inFlight: false,
+        inFlightTags: [],
+        unreadCount: 0,
+        selectedAgentTag: null,
+        highlightedAgentTag: null,
+        pendingDeleteRoomId: null,
+        suggestedDraft: null,
+        checklistDone: safeJsonParse(localStorage.getItem(STORAGE_KEYS.CHECKLIST), {}),
+        activeBeams: [], // enlaces de energía Director -> agentes convocados
+        roomLayouts: [], // geometría de salas calculada dinámicamente
+        actors: new Map(), // estado visual animado de cada personaje por etiqueta
+        coffeeSpots: [],
+        lastInteractionTs: Date.now()
+      };
+
+      /* =========================================================================
+       * UTILIDADES GENERALES
+       * ========================================================================= */
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function safeJsonParse(str, fallback) {
+        try { return str ? JSON.parse(str) : fallback; } catch { return fallback; }
+      }
+
+      function removeAccents(str) {
+        return String(str || '')
+          .replace(/[áàäâ]/gi, 'a')
+          .replace(/[éèëê]/gi, 'e')
+          .replace(/[íìïî]/gi, 'i')
+          .replace(/[óòöô]/gi, 'o')
+          .replace(/[úùüû]/gi, 'u')
+          .replace(/ñ/gi, 'n');
+      }
+
+      function slugify(str) {
+        return removeAccents(String(str || '').toLowerCase().trim())
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 32) || 'mesa';
+      }
+
+      function normalizeTag(input) {
+        let s = String(input || '').trim().toLowerCase();
+        if (s.startsWith('@')) s = s.slice(1);
+        s = removeAccents(s).replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 28);
+        return '@' + (s || 'agente');
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = String(hex || '#38bdf8').replace('#', '');
+        const full = clean.length === 3
+          ? clean.split('').map(c => c + c).join('')
+          : clean.padEnd(6, '0').slice(0, 6);
+        const r = parseInt(full.slice(0, 2), 16) || 56;
+        const g = parseInt(full.slice(2, 4), 16) || 189;
+        const b = parseInt(full.slice(4, 6), 16) || 248;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function formatTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function toast(message, type = 'info', duration = 3600) {
+        const container = $('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        const icon = type === 'success' ? SVG.check : (type === 'error' ? SVG.alert : SVG.locate);
+        el.innerHTML = `${icon}<span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-8px)';
+          el.style.transition = 'all 0.22s ease';
+          setTimeout(() => el.remove(), 240);
+        }, duration);
+      }
+
+      function getAllAgents() {
+        const list = [FIXED_DIRECTOR, ...FIXED_COUNCIL];
+        state.dynamicRooms.forEach(room => {
+          (room.agentes || []).forEach(ag => list.push({ ...ag, sala: room.sala, sala_id: room.sala_id, isFixed: false }));
+        });
+        return list;
+      }
+
+      function getAgentByTag(tag) {
+        const norm = normalizeTag(tag);
+        return getAllAgents().find(a => normalizeTag(a.etiqueta) === norm) || null;
+      }
+
+      function getRoomTag(room) {
+        return room.room_tag || ('@mesa_' + slugify(room.sala_id || room.sala).replace(/-/g, '_'));
+      }
+
+      function isDemoMode() {
+        return !state.gasUrl || !state.gasUrl.trim();
+      }
+
+      /* =========================================================================
+       * COMUNICACIÓN BACKEND (GOOGLE APPS SCRIPT + MODO DEMO)
+       * ========================================================================= */
+      function updateStatusPill() {
+        const pill = $('status-pill');
+        const dot = $('status-dot');
+        const text = $('status-text');
+
+        pill.classList.remove('connected', 'syncing');
+        dot.classList.remove('amber', 'cyan');
+
+        if (state.syncing) {
+          pill.classList.add('syncing');
+          dot.classList.add('cyan');
+          text.textContent = 'SINCRONIZANDO';
+        } else if (isDemoMode()) {
+          dot.classList.add('amber');
+          text.textContent = 'MODO DEMO';
+        } else if (state.connected) {
+          pill.classList.add('connected');
+          text.textContent = 'CONECTADO';
+        } else {
+          dot.classList.add('amber');
+          text.textContent = 'SIN CONEXIÓN';
+        }
+      }
+
+      async function apiPost(payload) {
+        if (isDemoMode()) {
+          throw new Error('MODO_DEMO');
+        }
+        // Content-Type: text/plain evita preflight OPTIONS CORS en Google Apps Script
+        const res = await fetch(state.gasUrl.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: no se pudo conectar con Apps Script.`);
+        }
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error('El Web App devolvió una respuesta no JSON. Verifica que esté implementado como "Cualquier usuario".');
+        }
+        if (data.ok === false) {
+          throw new Error(data.error || 'Error devuelto por el backend.');
+        }
+        return data;
+      }
+
+      async function loadInitialState() {
+        if (isDemoMode()) {
+          state.connected = false;
+          state.dynamicRooms = safeJsonParse(localStorage.getItem(STORAGE_KEYS.DEMO_ROOMS), []);
+          state.history = safeJsonParse(localStorage.getItem(STORAGE_KEYS.DEMO_HISTORY), []);
+          if (state.history.length > 0 && !state.currentResponse) {
+            state.currentResponse = state.history[0].respuesta;
+            state.currentPrompt = state.history[0].usuario_mensaje;
+            state.currentTimestamp = state.history[0].fecha;
+          }
+          rebuildOfficeLayout(true);
+          renderAllUI();
+          updateStatusPill();
+          return;
+        }
+
+        state.syncing = true;
+        updateStatusPill();
+        try {
+          const data = await apiPost({ action: 'get_state' });
+          state.connected = true;
+          state.modelName = data.model || 'gemini-2.5-flash';
+          state.dynamicRooms = Array.isArray(data.dynamic_rooms)
+            ? data.dynamic_rooms.map(r => ({ ...r, estado_fijo: true, room_tag: getRoomTag(r) }))
+            : [];
+          state.history = Array.isArray(data.history) ? data.history : [];
+          if (state.history.length > 0 && !state.currentResponse) {
+            state.currentResponse = state.history[0].respuesta;
+            state.currentPrompt = state.history[0].usuario_mensaje;
+            state.currentTimestamp = state.history[0].fecha;
+          }
+          rebuildOfficeLayout(true);
+          renderAllUI();
+          toast('Oficina sincronizada con Google Sheets', 'success', 2600);
+        } catch (err) {
+          state.connected = false;
+          rebuildOfficeLayout(true);
+          renderAllUI();
+          toast(`No se pudo sincronizar: ${err.message}`, 'error', 5200);
+        } finally {
+          state.syncing = false;
+          updateStatusPill();
+        }
+      }
+
+      function saveDemoPersistence() {
+        if (!isDemoMode()) return;
+        localStorage.setItem(STORAGE_KEYS.DEMO_ROOMS, JSON.stringify(state.dynamicRooms));
+        localStorage.setItem(STORAGE_KEYS.DEMO_HISTORY, JSON.stringify(state.history.slice(0, 30)));
+      }
+
+      /* =========================================================================
+       * GENERADOR LOCAL DE MODO DEMO
+       * ========================================================================= */
+      function resolveRecipientsLocal(message) {
+        const matches = (message.toLowerCase().match(/@[a-z0-9_áéíóúñ-]+/gi) || []).map(normalizeTag);
+        const unique = [...new Set(matches)];
+        const picked = new Map();
+
+        const add = a => { if (!picked.has(a.etiqueta)) picked.set(a.etiqueta, a); };
+
+        const all = unique.includes('@todos') || unique.includes('@oficina');
+        const council = unique.includes('@consejo');
+        const director = unique.includes('@director');
+
+        if (all) {
+          FIXED_COUNCIL.forEach(add);
+          state.dynamicRooms.forEach(r => (r.agentes || []).forEach(a => add({ ...a, sala: r.sala })));
+        } else {
+          if (council) FIXED_COUNCIL.forEach(add);
+          state.dynamicRooms.forEach(r => {
+            const rt = normalizeTag(getRoomTag(r));
+            const st = normalizeTag('@' + (r.sala_id || slugify(r.sala)).replace(/-/g, '_'));
+            if (unique.includes(rt) || unique.includes(st)) {
+              (r.agentes || []).forEach(a => add({ ...a, sala: r.sala }));
+            }
+          });
+          FIXED_COUNCIL.forEach(a => { if (unique.includes(normalizeTag(a.etiqueta))) add(a); });
+          state.dynamicRooms.forEach(r => (r.agentes || []).forEach(a => {
+            if (unique.includes(normalizeTag(a.etiqueta))) add({ ...a, sala: r.sala });
+          }));
+        }
+
+        const labelParts = [];
+        if (picked.size === 0) {
+          if (director) {
+            add(FIXED_DIRECTOR);
+            labelParts.push('@director');
+          } else {
+            FIXED_COUNCIL.forEach(add);
+            labelParts.push('@consejo');
+          }
+        } else {
+          if (all) labelParts.push('@todos');
+          else {
+            if (council) labelParts.push('@consejo');
+            if (director) labelParts.push('@director');
+            state.dynamicRooms.forEach(r => {
+              if (unique.includes(normalizeTag(getRoomTag(r)))) labelParts.push(getRoomTag(r));
+            });
+            if (labelParts.length === 0) {
+              picked.forEach(a => labelParts.push(a.etiqueta));
+            }
+          }
+        }
+
+        return { agents: Array.from(picked.values()), label: labelParts.join(' ') };
+      }
+
+      async function simulateDemoChat(message, resolution) {
+        await new Promise(r => setTimeout(r, 1500));
+        const cleanMsg = message.replace(/@[a-z0-9_áéíóúñ-]+/gi, '').trim() || message;
+        const shortTopic = cleanMsg.slice(0, 72);
+
+        const templates = {
+          '@director': () => ({
+            estado: 'listo',
+            prioridad: 'alta',
+            titular: 'Hoja de ruta ejecutiva preliminar',
+            contenido: `He recibido tu instrucción sobre "${shortTopic}". En Modo Demo sugiero alinear alcance mínimo, riesgos críticos y un primer entregable verificable esta misma semana.`,
+            puntos: [
+              'Definir el criterio exacto de éxito antes de construir.',
+              'Convocar @consejo cuando quieras contraste de riesgos y escala.',
+              'Conecta tu Web App de Apps Script en el engranaje para análisis real con Gemini.'
+            ]
+          }),
+          '@fiscal': () => ({
+            estado: 'alerta',
+            prioridad: 'alta',
+            titular: 'Riesgo de alcance difuso y fallos silenciosos',
+            contenido: `Al evaluar "${shortTopic}", el mayor punto ciego es asumir el escenario feliz sin validar límites operativos, permisos ni recuperación ante errores.`,
+            puntos: [
+              'Establecer validación estricta de entradas y manejo de fallos desde el inicio.',
+              'Evitar dependencias ocultas que bloqueen el despliegue.',
+              'Definir un plan de reversión sencillo si la primera prueba falla.'
+            ]
+          }),
+          '@ingeniero': () => ({
+            estado: 'listo',
+            prioridad: 'alta',
+            titular: 'Arquitectura desacoplada y contratos simples',
+            contenido: `Desde primeros principios, "${shortTopic}" conviene dividirse en una capa de datos estable, una interfaz delgada y contratos JSON explícitos sin estado duplicado.`,
+            puntos: [
+              'Separar lógica de negocio de la presentación visual.',
+              'Usar una única llamada consolidada para evitar latencia innecesaria.',
+              'Versionar la estructura de datos antes de sumar integraciones.'
+            ]
+          }),
+          '@ambicioso': () => ({
+            estado: 'te necesita',
+            prioridad: 'media',
+            titular: 'Potencial de multiplicar retorno con plantillas',
+            contenido: `Si "${shortTopic}" se diseña de forma reutilizable desde el día uno, el mismo esfuerzo puede convertirse en un activo replicable para múltiples proyectos.`,
+            puntos: [
+              'Empaquetar el flujo en módulos configurables para nuevos casos.',
+              'Medir el ahorro de tiempo real para justificar automatización extra.',
+              'Pensar cómo escalar sin multiplicar el mantenimiento.'
+            ]
+          }),
+          '@forastero': () => ({
+            estado: 'te necesita',
+            prioridad: 'media',
+            titular: 'Reducir fricción para quien llega por primera vez',
+            contenido: `Visto desde fuera, "${shortTopic}" solo triunfará si cualquier usuario entiende qué hacer en los primeros 10 segundos sin leer manuales largos.`,
+            puntos: [
+              'Eliminar pasos intermedios que no aportan valor inmediato.',
+              'Mostrar resultados tangibles antes de pedir configuraciones complejas.',
+              'Sustituir jerga interna por acciones claras.'
+            ]
+          }),
+          '@ejecutor': () => ({
+            estado: 'listo',
+            prioridad: 'alta',
+            titular: 'Sprint de 3 pasos para avanzar hoy',
+            contenido: `Para destrabar "${shortTopic}" hoy mismo, conviene cerrar primero una prueba funcional pequeña y validar resultados reales antes de pulir detalles.`,
+            puntos: [
+              'Paso 1: Cerrar definición en 1 párrafo y 3 métricas clave.',
+              'Paso 2: Ejecutar el prototipo mínimo y probar un caso real.',
+              'Paso 3: Revisar con @fiscal y @ingeniero lo que falló y iterar.'
+            ]
+          })
+        };
+
+        const aportes = resolution.agents.map(ag => {
+          const tpl = templates[ag.etiqueta];
+          const body = tpl ? tpl() : {
+            estado: 'te necesita',
+            prioridad: 'media',
+            titular: `Análisis especializado de ${ag.nombre}`,
+            contenido: `Como ${ag.rol} en "${ag.sala}", revisé "${shortTopic}". Recomiendo priorizar coherencia técnica, entregables medibles y una prueba piloto acotada antes de escalar.`,
+            puntos: [
+              `Validar requisitos propios de ${ag.rol.toLowerCase()}.`,
+              'Coordinar dependencias con el resto de la mesa técnica.',
+              'Documentar criterios de calidad para repetir el proceso.'
+            ]
+          };
+          return {
+            etiqueta: ag.etiqueta,
+            nombre: ag.nombre,
+            rol: ag.rol,
+            sala: ag.sala,
+            color: ag.color,
+            ...body
+          };
+        });
+
+        return {
+          destinatario: resolution.label,
+          director: { nombre: FIXED_DIRECTOR.nombre, etiqueta: FIXED_DIRECTOR.etiqueta, color: FIXED_DIRECTOR.color },
+          resumen_director:
+            `[Modo Demo] El equipo (${resolution.agents.map(a => a.nombre).join(', ')}) analizó "${shortTopic}". ` +
+            'Hay consenso en validar primero una versión mínima sólida, blindar errores silenciosos y mantener la arquitectura simple. ' +
+            'Para obtener respuestas reales con Gemini, configura tu URL de Google Apps Script en el ícono de engranaje.',
+          veredicto: 'Aprobado para ejecutar un prototipo acotado cuidando primero riesgos técnicos y experiencia de primer uso.',
+          aportes,
+          siguientes_pasos: [
+            'Desplegar Código.gs en Google Apps Script y definir GEMINI_API_KEY.',
+            'Pegar la URL /exec en Configuración para pasar de Modo Demo a producción.',
+            'Repetir esta consulta para persistirla automáticamente en la hoja Historial.'
+          ]
+        };
+      }
+
+      async function simulateDemoSuggestTeam(topic, count) {
+        await new Promise(r => setTimeout(r, 900));
+        const t = topic.toLowerCase();
+        let roomName = 'Mesa ' + topic.trim().split(/\s+/).slice(0, 3).join(' ');
+        let color = '#22d3ee';
+        let presets = [];
+
+        if (t.includes('apps script') || t.includes('gas') || t.includes('sheets')) {
+          roomName = 'Mesa Apps Script';
+          color = '#22d3ee';
+          presets = [
+            { nombre: 'Arquitecto GAS', etiqueta: '@arquitecto_gas', rol: 'Diseño de cuotas, triggers y servicios Google', system_prompt: 'Optimizas cuotas de Apps Script, LockService, Caché y arquitectura limpia.', color: '#22d3ee' },
+            { nombre: 'Curador Sheets', etiqueta: '@curador_sheets', rol: 'Esquemas, integridad y consultas rápidas', system_prompt: 'Diseñas tablas normalizadas en Google Sheets con lectura por lotes.', color: '#34d399' },
+            { nombre: 'Especialista UX Web', etiqueta: '@ux_webapp', rol: 'Interfaz SPA, CORS y velocidad de respuesta', system_prompt: 'Aseguras comunicación fluida entre GitHub Pages y Apps Script.', color: '#818cf8' },
+            { nombre: 'Auditor Seguridad', etiqueta: '@auditor_gas', rol: 'Permisos, secretos y validación de entradas', system_prompt: 'Proteges llaves en PropertiesService y blindas doPost ante abuso.', color: '#f472b6' },
+            { nombre: 'Tester Flujos', etiqueta: '@tester_gas', rol: 'Pruebas de borde y recuperación de errores', system_prompt: 'Simulas fallos de red, concurrencia y respuestas malformadas.', color: '#fbbf24' }
+          ];
+        } else if (t.includes('foto') || t.includes('cámara') || t.includes('editorial') || t.includes('campaña')) {
+          roomName = 'Estudio Fotográfico';
+          color = '#f472b6';
+          presets = [
+            { nombre: 'Director Arte', etiqueta: '@dir_arte', rol: 'Concepto visual, narrativa y paleta cromática', system_prompt: 'Defines la dirección creativa, moodboard y coherencia estética.', color: '#f472b6' },
+            { nombre: 'Iluminador', etiqueta: '@iluminador', rol: 'Esquemas de luz natural y estudio', system_prompt: 'Diseñas esquemas de iluminación precisos para cada locación.', color: '#fbbf24' },
+            { nombre: 'Productor Set', etiqueta: '@prod_set', rol: 'Cronograma, logística, locaciones y equipo', system_prompt: 'Planificas tiempos de rodaje, lista de equipo y contingencias.', color: '#34d399' },
+            { nombre: 'Retocador', etiqueta: '@retocador', rol: 'Color grading, flujo RAW y entregables', system_prompt: 'Estandarizas el revelado digital y formatos finales por canal.', color: '#a78bfa' },
+            { nombre: 'Curador Social', etiqueta: '@curador_social', rol: 'Secuencia de publicación y formatos', system_prompt: 'Adaptas la serie fotográfica a los distintos canales digitales.', color: '#38bdf8' }
+          ];
+        } else if (t.includes('red') || t.includes('wifi') || t.includes('router') || t.includes('vlan')) {
+          roomName = 'Mesa de Redes';
+          color = '#34d399';
+          presets = [
+            { nombre: 'Arquitecto Red', etiqueta: '@arq_red', rol: 'Topología LAN/WAN, VLANs y direccionamiento', system_prompt: 'Diseñas redes escalables, segmentadas y fáciles de diagnosticar.', color: '#34d399' },
+            { nombre: 'SecOps Perímetro', etiqueta: '@secops_red', rol: 'Firewall, VPN, hardening y accesos', system_prompt: 'Aplicas mínimo privilegio, filtrado y monitoreo perimetral.', color: '#f43f5e' },
+            { nombre: 'Especialista WiFi', etiqueta: '@wifi_rf', rol: 'Cobertura RF, canales y roaming', system_prompt: 'Optimizas ubicación de puntos de acceso e interferencias.', color: '#38bdf8' },
+            { nombre: 'Ingeniero NOC', etiqueta: '@noc_ops', rol: 'Monitoreo, backups de config y latencia', system_prompt: 'Defines alertas proactivas y documentación de mantenimiento.', color: '#fbbf24' },
+            { nombre: 'Comprador HW', etiqueta: '@hw_spec', rol: 'Selección de equipos costo-beneficio', system_prompt: 'Comparas switches, routers y cableado evitando sobrecostos.', color: '#a78bfa' }
+          ];
+        } else {
+          const cleanSlug = slugify(topic).replace(/-/g, '_').slice(0, 10) || 'proy';
+          presets = [
+            { nombre: 'Estratega', etiqueta: `@est_${cleanSlug}`, rol: 'Enfoque, objetivos y priorización', system_prompt: `Defines la estrategia ganadora para ${topic}.`, color: '#38bdf8' },
+            { nombre: 'Especialista Ops', etiqueta: `@ops_${cleanSlug}`, rol: 'Procesos, herramientas y ejecución', system_prompt: `Estructuras la operación práctica de ${topic}.`, color: '#34d399' },
+            { nombre: 'Crítico Calidad', etiqueta: `@qa_${cleanSlug}`, rol: 'Estándares, pruebas y mejora continua', system_prompt: `Aseguras máxima calidad en los entregables de ${topic}.`, color: '#fbbf24' },
+            { nombre: 'Analista Datos', etiqueta: `@data_${cleanSlug}`, rol: 'Métricas, KPIs y validación empírica', system_prompt: `Mides el rendimiento y retorno de ${topic}.`, color: '#a78bfa' },
+            { nombre: 'Comunicador', etiqueta: `@com_${cleanSlug}`, rol: 'Mensaje, síntesis y presentación final', system_prompt: `Traduce ${topic} en mensajes claros y persuasivos.`, color: '#f472b6' }
+          ];
+        }
+
+        const roomId = slugify(roomName);
+        const agents = presets.slice(0, count).map((p, idx) => ({
+          id: `${roomId}-${idx + 1}-${Date.now().toString(36)}`,
+          sala: roomName,
+          sala_id: roomId,
+          ...p,
+          estado_fijo: false
+        }));
+
+        return {
+          sala_id: roomId,
+          sala: roomName,
+          room_tag: '@mesa_' + roomId.replace(/-/g, '_'),
+          descripcion: `Mesa técnica sugerida para: ${topic}`,
+          color,
+          estado_fijo: false,
+          agentes: agents
+        };
+      }
+
+      /* =========================================================================
+       * MOTOR DE OFICINA ISOMÉTRICA 2.5D (HTML5 CANVAS)
+       * ========================================================================= */
+      const canvas = $('office-canvas');
+      const ctx = canvas.getContext('2d');
+      const viewportEl = $('office-viewport');
+
+      const ISO = {
+        tileW: 78,
+        tileH: 39,
+        zScale: 42
+      };
+
+      const camera = {
+        x: 0,
+        y: 0,
+        zoom: 1,
+        targetX: 0,
+        targetY: 0,
+        targetZoom: 1
+      };
+
+      function isoProject(wx, wy, wz = 0) {
+        const sx = (wx - wy) * (ISO.tileW / 2);
+        const sy = (wx + wy) * (ISO.tileH / 2) - wz * ISO.zScale;
+        return { x: sx, y: sy };
+      }
+
+      function worldToScreen(wx, wy, wz = 0) {
+        const p = isoProject(wx, wy, wz);
+        const dprW = canvas.clientWidth;
+        const dprH = canvas.clientHeight;
+        return {
+          x: (p.x + camera.x) * camera.zoom + dprW / 2,
+          y: (p.y + camera.y) * camera.zoom + dprH / 2
+        };
+      }
+
+      function screenToWorldXY(sx, sy) {
+        // Conversión aproximada inversa al plano z=0 para hover/click preciso
+        const dprW = canvas.clientWidth;
+        const dprH = canvas.clientHeight;
+        const px = (sx - dprW / 2) / camera.zoom - camera.x;
+        const py = (sy - dprH / 2) / camera.zoom - camera.y;
+        const halfW = ISO.tileW / 2;
+        const halfH = ISO.tileH / 2;
+        const wx = (px / halfW + py / halfH) / 2;
+        const wy = (py / halfH - px / halfW) / 2;
+        return { x: wx, y: wy };
+      }
+
+      function buildRoomLayouts() {
+        const rooms = [
+          // 1. Sala del Director (norte-centro, elevada)
+          {
+            id: 'director',
+            kind: 'director',
+            name: 'Sala del Director',
+            subtitle: '@director',
+            x: 0.4,
+            y: -5.4,
+            w: 5.2,
+            h: 4.1,
+            z: 0.14,
+            color: '#38bdf8',
+            door: { x: 3.0, y: -1.1 },
+            fixed: true,
+            desk: { x: 3.0, y: -3.5 },
+            seats: [{ x: 3.0, y: -4.15 }]
+          },
+          // 2. Sala de Conferencias — El Consejo (centro)
+          {
+            id: 'consejo',
+            kind: 'consejo',
+            name: 'El Consejo',
+            subtitle: '@consejo · 5 asesores fijos',
+            x: -0.6,
+            y: -0.4,
+            w: 7.4,
+            h: 5.8,
+            z: 0,
+            color: '#818cf8',
+            door: { x: 3.1, y: -0.2 },
+            fixed: true,
+            table: { x: 3.1, y: 2.55, rx: 1.95, ry: 1.25 },
+            seats: [
+              { x: 1.05, y: 1.65 }, // Fiscal
+              { x: 5.15, y: 1.65 }, // Ingeniero
+              { x: 0.95, y: 3.35 }, // Ambicioso
+              { x: 3.1,  y: 4.25 }, // Forastero
+              { x: 5.25, y: 3.35 }  // Ejecutor
+            ]
+          },
+          // 3. Zona de Café / Descanso (ala oeste)
+          {
+            id: 'cafe',
+            kind: 'cafe',
+            name: 'Zona de Café',
+            subtitle: 'Descanso / Lounge',
+            x: -6.9,
+            y: -0.2,
+            w: 5.2,
+            h: 5.4,
+            z: 0,
+            color: '#d97706',
+            door: { x: -1.9, y: 2.4 },
+            fixed: true
+          }
+        ];
+
+        // Puestos de descanso dentro de la Zona de Café
+        state.coffeeSpots = [
+          { x: -5.4, y: 1.15 },
+          { x: -4.2, y: 1.15 },
+          { x: -3.0, y: 1.35 },
+          { x: -5.5, y: 3.35 },
+          { x: -4.0, y: 3.85 },
+          { x: -2.8, y: 3.45 },
+          { x: -4.9, y: 2.45 },
+          { x: -3.5, y: 2.45 }
+        ];
+
+        // 4. Salas dinámicas (Mesas Técnicas) ubicadas en expansión limpia
+        const slotCoords = [
+          { x: 7.9,  y: -0.4, doorSide: 'left' },
+          { x: 7.9,  y: -5.5, doorSide: 'left' },
+          { x: -0.4, y: 6.4,  doorSide: 'top'  },
+          { x: 7.9,  y: 6.4,  doorSide: 'left' },
+          { x: -6.9, y: 6.4,  doorSide: 'top'  },
+          { x: 14.3, y: -0.4, doorSide: 'left' },
+          { x: 14.3, y: -5.5, doorSide: 'left' },
+          { x: 14.3, y: 6.4,  doorSide: 'left' }
+        ];
+
+        state.dynamicRooms.forEach((dr, idx) => {
+          const slot = slotCoords[idx] || {
+            x: 7.9 + Math.floor((idx - slotCoords.length) / 3) * 6.4,
+            y: ((idx - slotCoords.length) % 3 - 1) * 5.9,
+            doorSide: 'left'
+          };
+          const w = 5.2;
+          const h = 4.3;
+          const count = Math.max(1, (dr.agentes || []).length);
+          const seats = [];
+          const cx = slot.x + w / 2;
+          const cy = slot.y + h / 2 + 0.1;
+
+          for (let i = 0; i < count; i++) {
+            const angle = Math.PI * 0.9 + (i / Math.max(1, count)) * Math.PI * 2;
+            const rx = count === 1 ? 0 : 1.52;
+            const ry = count === 1 ? 0.55 : 1.08;
+            seats.push({
+              x: cx + Math.cos(angle) * rx,
+              y: cy + Math.sin(angle) * ry
+            });
+          }
+
+          rooms.push({
+            id: dr.sala_id || slugify(dr.sala),
+            kind: 'dynamic',
+            name: dr.sala,
+            subtitle: getRoomTag(dr),
+            roomTag: getRoomTag(dr),
+            x: slot.x,
+            y: slot.y,
+            w,
+            h,
+            z: 0,
+            color: dr.color || (dr.agentes && dr.agentes[0] ? dr.agentes[0].color : '#22d3ee'),
+            door: slot.doorSide === 'top'
+              ? { x: cx, y: slot.y + 0.1 }
+              : { x: slot.x + 0.1, y: cy },
+            fixed: false,
+            pinned: !!dr.estado_fijo,
+            table: { x: cx, y: cy, rx: 1.05, ry: 0.72 },
+            seats,
+            agents: dr.agentes || []
+          });
+        });
+
+        return rooms;
+      }
+
+      function rebuildOfficeLayout(autoFit = false) {
+        state.roomLayouts = buildRoomLayouts();
+
+        // Sincronizar mapa de personajes animados (actors)
+        const aliveTags = new Set();
+
+        const syncActor = (agent, homeRoom, homeSeat) => {
+          const tag = normalizeTag(agent.etiqueta);
+          aliveTags.add(tag);
+
+          let actor = state.actors.get(tag);
+          if (!actor) {
+            actor = {
+              tag,
+              nombre: agent.nombre,
+              rol: agent.rol,
+              color: agent.color || '#38bdf8',
+              sala: agent.sala,
+              sala_id: homeRoom.id,
+              isFixed: !!agent.isFixed,
+              x: homeSeat.x,
+              y: homeSeat.y,
+              homeX: homeSeat.x,
+              homeY: homeSeat.y,
+              homeDoor: homeRoom.door,
+              waypoints: [],
+              status: 'idle', // idle | trabajando | en reunión | te necesita | listo | alerta | cafe
+              statusLabel: 'En espera',
+              lastActiveTs: Date.now() - Math.random() * 6000,
+              walkPhase: Math.random() * Math.PI * 2,
+              breathPhase: Math.random() * Math.PI * 2,
+              facing: 1,
+              coffeeSpotIdx: -1,
+              pulse: 0
+            };
+            state.actors.set(tag, actor);
+          } else {
+            actor.nombre = agent.nombre;
+            actor.rol = agent.rol;
+            actor.color = agent.color || actor.color;
+            actor.sala = agent.sala;
+            actor.sala_id = homeRoom.id;
+            actor.homeX = homeSeat.x;
+            actor.homeY = homeSeat.y;
+            actor.homeDoor = homeRoom.door;
+            if (actor.status !== 'cafe' && actor.waypoints.length === 0) {
+              actor.x = homeSeat.x;
+              actor.y = homeSeat.y;
+            }
+          }
+        };
+
+        const dirRoom = state.roomLayouts.find(r => r.id === 'director');
+        if (dirRoom) syncActor(FIXED_DIRECTOR, dirRoom, dirRoom.seats[0]);
+
+        const councilRoom = state.roomLayouts.find(r => r.id === 'consejo');
+        if (councilRoom) {
+          FIXED_COUNCIL.forEach((ag, i) => syncActor(ag, councilRoom, councilRoom.seats[i]));
+        }
+
+        state.roomLayouts.filter(r => r.kind === 'dynamic').forEach(room => {
+          (room.agents || []).forEach((ag, i) => {
+            syncActor({ ...ag, sala: room.name, isFixed: false }, room, room.seats[i % room.seats.length]);
+          });
+        });
+
+        // Limpiar actores de mesas despedidas
+        for (const tag of Array.from(state.actors.keys())) {
+          if (!aliveTags.has(tag)) state.actors.delete(tag);
+        }
+
+        syncRoomOverlaysDOM();
+        if (autoFit) fitCameraToOffice();
+        updateHudCounts();
+      }
+
+      function fitCameraToOffice(instant = false) {
+        if (!state.roomLayouts.length) return;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        state.roomLayouts.forEach(r => {
+          const corners = [
+            isoProject(r.x, r.y, r.z),
+            isoProject(r.x + r.w, r.y, r.z),
+            isoProject(r.x + r.w, r.y + r.h, r.z),
+            isoProject(r.x, r.y + r.h, r.z),
+            isoProject(r.x, r.y, r.z + 1.5),
+            isoProject(r.x + r.w, r.y, r.z + 1.5)
+          ];
+          corners.forEach(c => {
+            minX = Math.min(minX, c.x);
+            maxX = Math.max(maxX, c.x);
+            minY = Math.min(minY, c.y);
+            maxY = Math.max(maxY, c.y);
+          });
+        });
+
+        const isMobile = window.innerWidth <= 900;
+        const drawerOpen = document.body.classList.contains('drawer-open') && !isMobile;
+        const usableW = Math.max(320, window.innerWidth - (drawerOpen ? 440 : 60));
+        const usableH = Math.max(260, window.innerHeight - (isMobile ? 200 : 210));
+
+        const worldW = (maxX - minX) + 120;
+        const worldH = (maxY - minY) + 110;
+        const zoom = Math.max(0.46, Math.min(1.16, Math.min(usableW / worldW, usableH / worldH)));
+
+        const centerWorldX = (minX + maxX) / 2;
+        const centerWorldY = (minY + maxY) / 2;
+
+        // Centrar respecto al área visible (compensando panel derecho en PC)
+        const offsetX = drawerOpen ? -(410 / 2) / zoom : 0;
+        const offsetY = isMobile ? -10 / zoom : -24 / zoom;
+
+        camera.targetZoom = zoom;
+        camera.targetX = -centerWorldX + offsetX;
+        camera.targetY = -centerWorldY + offsetY;
+
+        if (instant) {
+          camera.zoom = camera.targetZoom;
+          camera.x = camera.targetX;
+          camera.y = camera.targetY;
+        }
+      }
+
+      function focusCameraOnWorld(wx, wy, desiredZoom = 1.08) {
+        const p = isoProject(wx, wy, 0.4);
+        const isMobile = window.innerWidth <= 900;
+        const drawerOpen = document.body.classList.contains('drawer-open') && !isMobile;
+        camera.targetZoom = Math.max(camera.zoom, desiredZoom);
+        const offsetX = drawerOpen ? -(410 / 2) / camera.targetZoom : 0;
+        camera.targetX = -p.x + offsetX;
+        camera.targetY = -p.y;
+      }
+
+      /* Navegación con waypoints entre escritorio/sala y Zona de Café */
+      function sendActorTo(actor, destX, destY, useHallway = true) {
+        const pts = [];
+        if (useHallway && Math.hypot(actor.x - destX, actor.y - destY) > 3.2) {
+          if (actor.homeDoor && actor.status !== 'cafe') {
+            pts.push({ x: actor.homeDoor.x, y: actor.homeDoor.y });
+          }
+          // Pasillo central seguro frente a la puerta de El Consejo
+          pts.push({ x: -1.1, y: 2.3 });
+        }
+        pts.push({ x: destX, y: destY });
+        actor.waypoints = pts;
+      }
+
+      function sendActorToCoffee(actor) {
+        if (actor.status === 'cafe' || actor.status === 'trabajando' || actor.status === 'en reunión') return;
+        const usedSpots = new Set();
+        state.actors.forEach(a => {
+          if (a.coffeeSpotIdx >= 0 && a.tag !== actor.tag) usedSpots.add(a.coffeeSpotIdx);
+        });
+        let spotIdx = state.coffeeSpots.findIndex((_, i) => !usedSpots.has(i));
+        if (spotIdx === -1) spotIdx = Math.floor(Math.random() * state.coffeeSpots.length);
+        const spot = state.coffeeSpots[spotIdx];
+        if (!spot) return;
+
+        actor.coffeeSpotIdx = spotIdx;
+        actor.status = 'cafe';
+        actor.statusLabel = 'Café / Descanso';
+        sendActorTo(actor, spot.x, spot.y, true);
+        updateHudCounts();
+      }
+
+      function recallActorToDesk(actor, status = 'trabajando', label = 'Trabajando') {
+        actor.coffeeSpotIdx = -1;
+        actor.status = status;
+        actor.statusLabel = label;
+        actor.lastActiveTs = Date.now();
+        actor.pulse = 1;
+        sendActorTo(actor, actor.homeX, actor.homeY, Math.hypot(actor.x - actor.homeX, actor.y - actor.homeY) > 2.2);
+        updateHudCounts();
+      }
+
+      function updateSimulation(dt) {
+        const now = Date.now();
+
+        // Interpolación suave de cámara
+        const lerp = 1 - Math.exp(-8 * dt);
+        camera.x += (camera.targetX - camera.x) * lerp;
+        camera.y += (camera.targetY - camera.y) * lerp;
+        camera.zoom += (camera.targetZoom - camera.zoom) * lerp;
+
+        let coffeeCount = 0;
+
+        state.actors.forEach(actor => {
+          actor.breathPhase += dt * 2.6;
+          if (actor.pulse > 0) actor.pulse = Math.max(0, actor.pulse - dt * 0.9);
+
+          // Movimiento por waypoints
+          if (actor.waypoints.length > 0) {
+            const target = actor.waypoints[0];
+            const dx = target.x - actor.x;
+            const dy = target.y - actor.y;
+            const dist = Math.hypot(dx, dy);
+            const speed = actor.status === 'cafe' ? 1.55 : 3.45;
+            if (dist < 0.08) {
+              actor.x = target.x;
+              actor.y = target.y;
+              actor.waypoints.shift();
+            } else {
+              const step = Math.min(dist, speed * dt);
+              actor.x += (dx / dist) * step;
+              actor.y += (dy / dist) * step;
+              actor.walkPhase += dt * (actor.status === 'cafe' ? 7 : 12);
+              const screenDir = dx - dy;
+              if (Math.abs(screenDir) > 0.02) actor.facing = screenDir >= 0 ? 1 : -1;
+            }
+          } else {
+            // Al llegar al asiento, mirar suavemente al centro
+            actor.walkPhase *= 0.85;
+          }
+
+          // Paso automático a Zona de Café cuando lleva tiempo inactivo (excepto el Director)
+          if (
+            actor.tag !== '@director' &&
+            !state.inFlight &&
+            (actor.status === 'idle' || actor.status === 'listo') &&
+            now - actor.lastActiveTs > IDLE_TO_COFFEE_MS + ((actor.tag.charCodeAt(1) % 5) * 4200)
+          ) {
+            sendActorToCoffee(actor);
+          }
+
+          if (actor.status === 'cafe') coffeeCount++;
+        });
+
+        const coffeeHud = $('hud-coffee-count');
+        if (coffeeHud && coffeeHud.textContent !== String(coffeeCount)) {
+          coffeeHud.textContent = String(coffeeCount);
+        }
+      }
+
+      /* Primitivas de dibujo isométrico */
+      function drawIsoPoly(points, fill, stroke, lineWidth = 1) {
+        ctx.beginPath();
+        points.forEach((p, idx) => {
+          const sp = isoProject(p.x, p.y, p.z || 0);
+          if (idx === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      }
+
+      function drawIsoBox(x, y, z, w, d, h, colors) {
+        // Cara superior
+        drawIsoPoly([
+          { x, y, z: z + h },
+          { x: x + w, y, z: z + h },
+          { x: x + w, y: y + d, z: z + h },
+          { x, y: y + d, z: z + h }
+        ], colors.top, colors.stroke, 0.8);
+        // Cara derecha (x + w)
+        drawIsoPoly([
+          { x: x + w, y, z },
+          { x: x + w, y: y + d, z },
+          { x: x + w, y: y + d, z: z + h },
+          { x: x + w, y, z: z + h }
+        ], colors.right, colors.stroke, 0.8);
+        // Cara frontal-izquierda (y + d)
+        drawIsoPoly([
+          { x, y: y + d, z },
+          { x: x + w, y: y + d, z },
+          { x: x + w, y: y + d, z: z + h },
+          { x, y: y + d, z: z + h }
+        ], colors.left, colors.stroke, 0.8);
+      }
+
+      function drawPlant(wx, wy, wz = 0, scale = 1) {
+        const sp = isoProject(wx, wy, wz);
+        // Maceta
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.beginPath();
+        ctx.ellipse(sp.x, sp.y + 3 * scale, 10 * scale, 5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawIsoBox(wx - 0.16 * scale, wy - 0.16 * scale, wz, 0.32 * scale, 0.32 * scale, 0.28 * scale, {
+          top: '#24293d',
+          left: '#181c2c',
+          right: '#121624',
+          stroke: 'rgba(255,255,255,0.08)'
+        });
+
+        // Hojas estilizadas
+        const leafCenter = isoProject(wx, wy, wz + 0.48 * scale);
+        ctx.save();
+        for (let i = 0; i < 5; i++) {
+          const ang = (i / 5) * Math.PI * 2 + 0.3;
+          ctx.beginPath();
+          ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#059669';
+          ctx.globalAlpha = 0.88;
+          ctx.ellipse(
+            leafCenter.x + Math.cos(ang) * 7 * scale,
+            leafCenter.y + Math.sin(ang) * 4 * scale - 2 * scale,
+            8 * scale,
+            4.2 * scale,
+            ang * 0.6,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawRoom(room, time) {
+        const { x, y, w, h, z, color } = room;
+        const slabDepth = 0.22;
+
+        // Sombra ambiental bajo la sala
+        drawIsoPoly([
+          { x: x - 0.18, y: y - 0.18, z: -0.26 },
+          { x: x + w + 0.24, y: y - 0.18, z: -0.26 },
+          { x: x + w + 0.24, y: y + h + 0.24, z: -0.26 },
+          { x: x - 0.18, y: y + h + 0.24, z: -0.26 }
+        ], 'rgba(0,0,0,0.42)', null);
+
+        // Canto de la losa (efecto 2.5D)
+        drawIsoPoly([
+          { x, y: y + h, z: z - slabDepth },
+          { x: x + w, y: y + h, z: z - slabDepth },
+          { x: x + w, y: y + h, z },
+          { x, y: y + h, z }
+        ], '#0f1322', 'rgba(255,255,255,0.06)', 0.9);
+        drawIsoPoly([
+          { x: x + w, y, z: z - slabDepth },
+          { x: x + w, y: y + h, z: z - slabDepth },
+          { x: x + w, y: y + h, z },
+          { x: x + w, y, z }
+        ], '#0a0d19', 'rgba(255,255,255,0.05)', 0.9);
+
+        // Piso translúcido estilizado
+        const floorFill = room.kind === 'cafe'
+          ? 'rgba(28, 22, 18, 0.92)'
+          : (room.kind === 'director' ? 'rgba(13, 21, 38, 0.94)' : 'rgba(14, 18, 32, 0.92)');
+
+        drawIsoPoly([
+          { x, y, z },
+          { x: x + w, y, z },
+          { x: x + w, y: y + h, z },
+          { x, y: y + h, z }
+        ], floorFill, hexToRgba(color, 0.42), 1.5);
+
+        // Cuadrícula sutil en piso
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(color, 0.08);
+        ctx.lineWidth = 0.8;
+        for (let gx = 1; gx < w; gx += 1) {
+          const p1 = isoProject(x + gx, y, z);
+          const p2 = isoProject(x + gx, y + h, z);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+        for (let gy = 1; gy < h; gy += 1) {
+          const p1 = isoProject(x, y + gy, z);
+          const p2 = isoProject(x + w, y + gy, z);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Resplandor central sutil en suelo
+        const mid = isoProject(x + w / 2, y + h / 2, z);
+        const grad = ctx.createRadialGradient(mid.x, mid.y, 10, mid.x, mid.y, Math.max(w, h) * 32);
+        grad.addColorStop(0, hexToRgba(color, room.kind === 'cafe' ? 0.17 : 0.13));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(mid.x, mid.y, w * 30, h * 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Paredes de cristal traseras (norte y oeste)
+        const wallH = room.kind === 'director' ? 1.45 : 1.15;
+        drawIsoPoly([
+          { x, y, z },
+          { x: x + w, y, z },
+          { x: x + w, y, z: z + wallH },
+          { x, y, z: z + wallH }
+        ], hexToRgba(color, 0.08), hexToRgba(color, 0.34), 1.1);
+
+        drawIsoPoly([
+          { x, y, z },
+          { x, y: y + h, z },
+          { x, y: y + h, z: z + wallH },
+          { x, y, z: z + wallH }
+        ], hexToRgba(color, 0.05), hexToRgba(color, 0.24), 1.1);
+
+        // Franja LED superior en pared trasera
+        const nw = isoProject(x, y, z + wallH);
+        const ne = isoProject(x + w, y, z + wallH);
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(color, 0.65);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(nw.x, nw.y);
+        ctx.lineTo(ne.x, ne.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Mobiliario específico por tipo de sala
+        if (room.kind === 'director') {
+          drawDirectorFurniture(room, time);
+        } else if (room.kind === 'consejo') {
+          drawCouncilFurniture(room, time);
+        } else if (room.kind === 'cafe') {
+          drawCafeFurniture(room, time);
+        } else {
+          drawDynamicFurniture(room, time);
+        }
+
+        // Etiqueta arquitectónica de sala en el suelo frontal
+        const frontLabel = isoProject(x + w / 2, y + h - 0.28, z);
+        ctx.save();
+        ctx.font = '700 10.5px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = hexToRgba(color, 0.9);
+        ctx.fillText(room.name.toUpperCase(), frontLabel.x, frontLabel.y + 4);
+
+        if (room.kind === 'dynamic') {
+          ctx.font = '600 8.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = room.pinned ? 'rgba(110,231,183,0.9)' : 'rgba(252,211,77,0.9)';
+          ctx.fillText(room.pinned ? 'FIJADA' : 'TEMPORAL', frontLabel.x, frontLabel.y + 15);
+        }
+        ctx.restore();
+      }
+
+      function drawDirectorFurniture(room, time) {
+        const { x, y, z } = room;
+        // Pantalla panorámica de pared trasera
+        drawIsoPoly([
+          { x: x + 0.95, y: y + 0.05, z: z + 0.35 },
+          { x: x + 4.25, y: y + 0.05, z: z + 0.35 },
+          { x: x + 4.25, y: y + 0.05, z: z + 1.18 },
+          { x: x + 0.95, y: y + 0.05, z: z + 1.18 }
+        ], 'rgba(10, 26, 48, 0.85)', 'rgba(56, 189, 248, 0.65)', 1.2);
+
+        // Gráfico animado dentro de la pantalla del Director
+        const pL = isoProject(x + 1.2, y + 0.06, z + 0.62);
+        const pR = isoProject(x + 4.0, y + 0.06, z + 0.62);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i++) {
+          const t = i / 12;
+          const bx = pL.x + (pR.x - pL.x) * t;
+          const by = pL.y + (pR.y - pL.y) * t + Math.sin(t * 9 + time * 2.4) * 5;
+          if (i === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Escritorio ejecutivo
+        drawIsoBox(room.x + 1.35, room.y + 1.9, z, 2.5, 0.95, 0.56, {
+          top: '#1f2940',
+          left: '#151b2d',
+          right: '#0e1320',
+          stroke: 'rgba(56,189,248,0.28)'
+        });
+
+        // Doble monitor curvo holográfico
+        drawIsoBox(room.x + 2.0, room.y + 2.1, z + 0.56, 0.55, 0.08, 0.34, {
+          top: '#38bdf8', left: '#0c4a6e', right: '#082f49', stroke: '#7dd3fc'
+        });
+        drawIsoBox(room.x + 2.65, room.y + 2.1, z + 0.56, 0.55, 0.08, 0.34, {
+          top: '#818cf8', left: '#1e1b4b', right: '#0f172a', stroke: '#a5b4fc'
+        });
+
+        drawPlant(room.x + 0.65, room.y + 0.75, z, 0.95);
+        drawPlant(room.x + 4.55, room.y + 0.75, z, 0.95);
+      }
+
+      function drawCouncilFurniture(room, time) {
+        const { x, y, z, table } = room;
+
+        // Pantalla de estado de la Sala de Conferencias
+        drawIsoPoly([
+          { x: x + 1.4, y: y + 0.05, z: z + 0.28 },
+          { x: x + 6.0, y: y + 0.05, z: z + 0.28 },
+          { x: x + 6.0, y: y + 0.05, z: z + 0.96 },
+          { x: x + 1.4, y: y + 0.05, z: z + 0.96 }
+        ], 'rgba(18, 20, 44, 0.85)', state.inFlight ? 'rgba(56,189,248,0.85)' : 'rgba(129,140,248,0.5)', 1.2);
+
+        const screenMid = isoProject(x + 3.7, y + 0.06, z + 0.62);
+        ctx.save();
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = state.inFlight ? '#7dd3fc' : '#a5b4fc';
+        ctx.fillText(state.inFlight ? 'SESION ACTIVA · GEMINI' : 'CONSEJO EN LINEA', screenMid.x, screenMid.y + 3);
+        ctx.restore();
+
+        // Mesa de conferencias holográfica elíptica/octagonal
+        const tc = isoProject(table.x, table.y, z);
+        const topC = isoProject(table.x, table.y, z + 0.52);
+
+        // Base
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(tc.x, tc.y + 4, 86, 44, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#131728';
+        ctx.beginPath();
+        ctx.ellipse(tc.x, tc.y - 4, 48, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Superficie de la mesa
+        ctx.fillStyle = '#1c2238';
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(topC.x, topC.y, 92, 46, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Núcleo luminoso central pulsante
+        const pulseR = 14 + Math.sin(time * (state.inFlight ? 5.5 : 2.1)) * (state.inFlight ? 5 : 2);
+        const coreGrad = ctx.createRadialGradient(topC.x, topC.y, 2, topC.x, topC.y, pulseR * 2.1);
+        coreGrad.addColorStop(0, state.inFlight ? 'rgba(56,189,248,0.85)' : 'rgba(129,140,248,0.6)');
+        coreGrad.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.ellipse(topC.x, topC.y, pulseR * 2.2, pulseR * 1.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = state.inFlight ? '#7dd3fc' : '#a5b4fc';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(topC.x, topC.y, pulseR, pulseR * 0.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        drawPlant(room.x + 0.55, room.y + 0.7, z, 0.9);
+        drawPlant(room.x + room.w - 0.55, room.y + 0.7, z, 0.9);
+      }
+
+      function drawCafeFurniture(room, time) {
+        const { x, y, z } = room;
+        // Barra de espresso
+        drawIsoBox(x + 0.7, y + 0.55, z, 3.3, 0.72, 0.62, {
+          top: '#442c1d',
+          left: '#2b1b12',
+          right: '#1e130c',
+          stroke: 'rgba(217,119,6,0.35)'
+        });
+
+        // Máquina de espresso
+        drawIsoBox(x + 1.3, y + 0.7, z + 0.62, 0.62, 0.42, 0.36, {
+          top: '#64748b', left: '#334155', right: '#1e293b', stroke: '#94a3b8'
+        });
+
+        // Vapor animado del café
+        const steamBase = isoProject(x + 1.6, y + 0.92, z + 1.02);
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const prog = (time * 0.55 + i * 0.33) % 1;
+          const sx = steamBase.x + Math.sin(time * 2.5 + i * 2) * 5;
+          const sy = steamBase.y - prog * 28;
+          ctx.strokeStyle = `rgba(253, 186, 116, ${(1 - prog) * 0.48})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2 + prog * 4, 0, Math.PI * 1.4);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Sofás lounge
+        drawIsoBox(x + 0.7, y + 2.8, z, 1.5, 0.68, 0.4, {
+          top: '#3b2f2f', left: '#271f21', right: '#1c1618', stroke: 'rgba(245,158,11,0.2)'
+        });
+        drawIsoBox(x + 2.8, y + 3.8, z, 1.6, 0.68, 0.4, {
+          top: '#3b2f2f', left: '#271f21', right: '#1c1618', stroke: 'rgba(245,158,11,0.2)'
+        });
+
+        // Mesita redonda de café
+        const ct = isoProject(x + 2.55, y + 2.55, z + 0.32);
+        ctx.fillStyle = '#332318';
+        ctx.strokeStyle = 'rgba(245,158,11,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(ct.x, ct.y, 26, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tazas
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(ct.x - 6, ct.y - 1, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ct.x + 7, ct.y + 1, 2.5, 0, Math.PI * 2); ctx.fill();
+
+        drawPlant(x + 4.45, y + 0.85, z, 1.0);
+        drawPlant(x + 0.65, y + 4.55, z, 0.85);
+      }
+
+      function drawDynamicFurniture(room, time) {
+        const { table, z, color } = room;
+        // Mesa técnica
+        drawIsoBox(table.x - 1.05, table.y - 0.62, z, 2.1, 1.24, 0.5, {
+          top: '#1b2236',
+          left: '#121829',
+          right: '#0c101d',
+          stroke: hexToRgba(color, 0.45)
+        });
+
+        // Monitores holográficos en la mesa técnica
+        drawIsoBox(table.x - 0.55, table.y - 0.16, z + 0.5, 0.45, 0.08, 0.3, {
+          top: hexToRgba(color, 0.9), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(color, 0.8)
+        });
+        drawIsoBox(table.x + 0.15, table.y - 0.12, z + 0.5, 0.45, 0.08, 0.3, {
+          top: hexToRgba(color, 0.72), left: '#0f172a', right: '#090d1a', stroke: hexToRgba(color, 0.65)
+        });
+
+        // Indicador luminoso en esquina
+        const beacon = isoProject(room.x + room.w - 0.45, room.y + 0.45, z + 0.95);
+        ctx.save();
+        ctx.fillStyle = room.pinned ? '#10b981' : '#f59e0b';
+        ctx.globalAlpha = 0.65 + Math.sin(time * 3.5) * 0.3;
+        ctx.beginPath();
+        ctx.arc(beacon.x, beacon.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        drawPlant(room.x + 0.52, room.y + 0.55, z, 0.78);
+      }
+
+      function drawEnergyBeams(time) {
+        if (!state.activeBeams.length) return;
+        const director = state.actors.get('@director');
+        if (!director) return;
+        const from = isoProject(director.x, director.y, 0.85);
+
+        state.activeBeams.forEach(beam => {
+          const target = state.actors.get(beam.tag);
+          if (!target) return;
+          const to = isoProject(target.x, target.y, 0.85);
+          const ctrlX = (from.x + to.x) / 2;
+          const ctrlY = Math.min(from.y, to.y) - 68;
+
+          ctx.save();
+          // Arco luminoso
+          const grad = ctx.createLinearGradient(from.x, from.y, to.x, to.y);
+          grad.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+          grad.addColorStop(1, hexToRgba(target.color, 0.85));
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = state.inFlight ? 2.4 : 1.3;
+          ctx.globalAlpha = state.inFlight ? 0.88 : (beam.alpha || 0.45);
+          ctx.setLineDash([7, 7]);
+          ctx.lineDashOffset = -time * (state.inFlight ? 58 : 24);
+          ctx.beginPath();
+          ctx.moveTo(from.x, from.y);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, to.x, to.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Paquete de luz viajando por el arco
+          const t = (time * 0.85 + beam.phase) % 1;
+          const inv = 1 - t;
+          const px = inv * inv * from.x + 2 * inv * t * ctrlX + t * t * to.x;
+          const py = inv * inv * from.y + 2 * inv * t * ctrlY + t * t * to.y;
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = target.color;
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawActor(actor, time) {
+        const roomZ = actor.sala_id === 'director' ? 0.14 : 0;
+        const walking = actor.waypoints.length > 0;
+        const bob = walking
+          ? Math.abs(Math.sin(actor.walkPhase)) * 5
+          : Math.sin(actor.breathPhase) * 1.9;
+        const stride = walking ? Math.sin(actor.walkPhase) * 4.2 : 0;
+
+        const base = isoProject(actor.x, actor.y, roomZ);
+        const cx = base.x;
+        const cy = base.y;
+
+        // Pulso luminoso en suelo para estados activos o selección
+        const isSelected = state.selectedAgentTag === actor.tag || state.highlightedAgentTag === actor.tag;
+        const statusColor = getStatusGlowColor(actor.status, actor.color);
+
+        if (isSelected || actor.status === 'trabajando' || actor.status === 'en reunión' || actor.status === 'te necesita' || actor.status === 'alerta') {
+          const ringR = 16 + Math.sin(time * 4.2 + actor.breathPhase) * 4;
+          ctx.save();
+          ctx.strokeStyle = hexToRgba(statusColor, isSelected ? 0.92 : 0.65);
+          ctx.lineWidth = isSelected ? 2.4 : 1.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 2, ringR, ringR * 0.52, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Sombra suave bajo el personaje
+        ctx.fillStyle = 'rgba(0,0,0,0.44)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 3, 12, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy - bob);
+
+        // Piernas animadas
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-3.5, -10);
+        ctx.lineTo(-4 + stride, 1);
+        ctx.moveTo(3.5, -10);
+        ctx.lineTo(4 - stride, 1);
+        ctx.stroke();
+
+        // Cuerpo / abrigo estilizado
+        const bodyGrad = ctx.createLinearGradient(-10, -34, 10, -8);
+        bodyGrad.addColorStop(0, actor.color);
+        bodyGrad.addColorStop(1, '#171f36');
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-8, -28);
+        ctx.quadraticCurveTo(0, -32, 8, -28);
+        ctx.lineTo(10, -9);
+        ctx.quadraticCurveTo(0, -6, -10, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cuello / insignia luminosa
+        ctx.strokeStyle = '#f8fafc';
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-4, -27);
+        ctx.lineTo(0, -21);
+        ctx.lineTo(4, -27);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Cabeza estilizada con visor direccional
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(0, -38, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair / casco estilizado
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(0, -40, 8.2, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.fill();
+
+        // Visor/ojos sutiles en dirección de marcha
+        ctx.fillStyle = actor.color;
+        ctx.beginPath();
+        ctx.roundRect(actor.facing > 0 ? -1 : -6, -40, 7, 2.8, 1.5);
+        ctx.fill();
+
+        // Corona sutil para el Director
+        if (actor.tag === '@director') {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.fillStyle = 'rgba(56,189,248,0.4)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-5.5, -47);
+          ctx.lineTo(-4, -52);
+          ctx.lineTo(0, -49);
+          ctx.lineTo(4, -52);
+          ctx.lineTo(5.5, -47);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Icono flotante de café si está descansando
+        if (actor.status === 'cafe') {
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(11, -30, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#2b1b12';
+          ctx.fillRect(9.2, -31.5, 3.6, 3.2);
+        }
+
+        // Nameplate y pill de estado
+        const showAlertPill = actor.status !== 'idle';
+        const labelText = actor.nombre;
+        ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+        const tw = Math.max(46, ctx.measureText(labelText).width + 18);
+
+        const pillY = -63;
+        ctx.fillStyle = 'rgba(9, 12, 23, 0.84)';
+        ctx.strokeStyle = isSelected ? actor.color : 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = isSelected ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.roundRect(-tw / 2, pillY - 9, tw, 17, 8.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Punto luminoso de estado dentro del nameplate
+        ctx.fillStyle = statusColor;
+        ctx.shadowColor = statusColor;
+        ctx.shadowBlur = 7;
+        ctx.beginPath();
+        ctx.arc(-tw / 2 + 8, pillY - 0.5, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, 4, pillY - 0.2);
+
+        // Burbuja secundaria ("te necesita", "trabajando", "en reunión", "listo", "café")
+        if (showAlertPill) {
+          const stText = actor.statusLabel.toUpperCase();
+          ctx.font = '700 7.6px "JetBrains Mono", monospace';
+          const sw = ctx.measureText(stText).width + 12;
+          const sy = pillY - 22 + Math.sin(time * 3.8 + actor.breathPhase) * 1.4;
+          ctx.fillStyle = hexToRgba(statusColor, 0.22);
+          ctx.strokeStyle = hexToRgba(statusColor, 0.72);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(-sw / 2, sy - 6.5, sw, 13, 6.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(stText, 0, sy + 0.3);
+        }
+
+        ctx.restore();
+      }
+
+      function getStatusGlowColor(status, fallback) {
+        if (status === 'trabajando' || status === 'en reunión') return '#38bdf8';
+        if (status === 'te necesita') return '#f59e0b';
+        if (status === 'alerta') return '#f43f5e';
+        if (status === 'listo') return '#10b981';
+        if (status === 'cafe') return '#d97706';
+        return fallback || '#94a3b8';
+      }
+
+      function renderCanvas(nowMs) {
+        const time = nowMs / 1000;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = viewportEl.clientWidth;
+        const h = viewportEl.clientHeight;
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          canvas.style.width = w + 'px';
+          canvas.style.height = h + 'px';
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(camera.x, camera.y);
+
+        // Ordenar salas por profundidad isométrica (painter's algorithm)
+        const sortedRooms = [...state.roomLayouts].sort((a, b) => (a.x + a.y) - (b.x + b.y));
+        sortedRooms.forEach(room => drawRoom(room, time));
+
+        // Conectores de pasillo luminosos entre salas fijas
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        const dLink1 = isoProject(3.0, -1.25, 0.02);
+        const dLink2 = isoProject(3.0, -0.35, 0.02);
+        ctx.beginPath(); ctx.moveTo(dLink1.x, dLink1.y); ctx.lineTo(dLink2.x, dLink2.y); ctx.stroke();
+
+        const cLink1 = isoProject(-1.7, 2.5, 0.02);
+        const cLink2 = isoProject(-0.55, 2.5, 0.02);
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
+        ctx.beginPath(); ctx.moveTo(cLink1.x, cLink1.y); ctx.lineTo(cLink2.x, cLink2.y); ctx.stroke();
+        ctx.restore();
+
+        // Ordenar personajes por profundidad (x + y)
+        const actorsSorted = Array.from(state.actors.values()).sort((a, b) => (a.x + a.y) - (b.x + b.y));
+        actorsSorted.forEach(actor => drawActor(actor, time));
+
+        // Rayos de energía entre Director y convocados
+        drawEnergyBeams(time);
+
+        ctx.restore();
+
+        updateRoomOverlayPositions();
+      }
+
+      /* =========================================================================
+       * CONTROLES FLOTANTES SOBRE SALAS DINÁMICAS ("Fijar" / "Despedir")
+       * ========================================================================= */
+      function syncRoomOverlaysDOM() {
+        const container = $('room-overlays');
+        container.innerHTML = '';
+
+        state.roomLayouts.filter(r => r.kind === 'dynamic').forEach(room => {
+          const el = document.createElement('div');
+          el.className = 'room-float-card';
+          el.dataset.roomId = room.id;
+
+          el.innerHTML = `
+            <span class="room-float-dot" style="background:${escapeHtml(room.color)};box-shadow:0 0 8px ${escapeHtml(room.color)};"></span>
+            <span class="room-float-name">${escapeHtml(room.name)}</span>
+            <span class="room-float-badge ${room.pinned ? 'pinned' : 'temp'}">${room.pinned ? 'Fijada' : 'Temporal'}</span>
+            <button type="button" class="room-float-btn pin ${room.pinned ? 'is-pinned' : ''}" data-pin-room="${escapeHtml(room.id)}" title="Fijar al edificio en Google Sheets">
+              ${SVG.pin}<span>${room.pinned ? 'Fijada' : 'Fijar'}</span>
+            </button>
+            <button type="button" class="room-float-btn fire" data-delete-room="${escapeHtml(room.id)}" title="Despedir mesa">
+              ${SVG.trash}
+            </button>
+          `;
+
+          container.appendChild(el);
+        });
+
+        container.querySelectorAll('[data-pin-room]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            pinDynamicRoom(btn.dataset.pinRoom);
+          });
+        });
+
+        container.querySelectorAll('[data-delete-room]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            openDeleteConfirm(btn.dataset.deleteRoom);
+          });
+        });
+      }
+
+      function updateRoomOverlayPositions() {
+        const cards = document.querySelectorAll('.room-float-card');
+        if (!cards.length) return;
+
+        cards.forEach(card => {
+          const room = state.roomLayouts.find(r => r.id === card.dataset.roomId);
+          if (!room) return;
+          const sp = worldToScreen(room.x + room.w / 2, room.y + 0.1, room.z + 1.48);
+          card.style.left = `${sp.x}px`;
+          card.style.top = `${Math.max(88, sp.y - 8)}px`;
+        });
+      }
+
+      /* =========================================================================
+       * INTERACCIÓN CON EL LIENZO (PAN, ZOOM, PINCH, CLICK EN AGENTES)
+       * ========================================================================= */
+      let isDragging = false;
+      let dragMoved = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let activePointers = new Map();
+      let lastPinchDist = 0;
+
+      viewportEl.addEventListener('pointerdown', e => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        viewportEl.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 1) {
+          isDragging = true;
+          dragMoved = false;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          viewportEl.classList.add('dragging');
+        } else if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        }
+      });
+
+      viewportEl.addEventListener('pointermove', e => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (lastPinchDist > 0) {
+            const factor = dist / lastPinchDist;
+            camera.targetZoom = Math.max(0.4, Math.min(2.2, camera.targetZoom * factor));
+          }
+          lastPinchDist = dist;
+          dragMoved = true;
+          return;
+        }
+
+        if (isDragging) {
+          const dx = e.clientX - lastPointerX;
+          const dy = e.clientY - lastPointerY;
+          if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+          camera.targetX += dx / camera.zoom;
+          camera.targetY += dy / camera.zoom;
+          camera.x = camera.targetX;
+          camera.y = camera.targetY;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = 0;
+        if (activePointers.size === 0) {
+          if (isDragging && !dragMoved) {
+            handleCanvasClick(e.clientX, e.clientY);
+          }
+          isDragging = false;
+          viewportEl.classList.remove('dragging');
+        }
+      }
+
+      viewportEl.addEventListener('pointerup', endPointer);
+      viewportEl.addEventListener('pointercancel', endPointer);
+
+      viewportEl.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        camera.targetZoom = Math.max(0.4, Math.min(2.25, camera.targetZoom * factor));
+      }, { passive: false });
+
+      viewportEl.addEventListener('dblclick', () => fitCameraToOffice());
+
+      function handleCanvasClick(sx, sy) {
+        let hitActor = null;
+        let minDist = 42;
+        state.actors.forEach(actor => {
+          const roomZ = actor.sala_id === 'director' ? 0.14 : 0;
+          const sp = worldToScreen(actor.x, actor.y, roomZ + 0.55);
+          const d = Math.hypot(sx - sp.x, sy - sp.y);
+          if (d < minDist) {
+            minDist = d;
+            hitActor = actor;
+          }
+        });
+
+        if (hitActor) {
+          openAgentPopover(hitActor, sx, sy);
+        } else {
+          closeAgentPopover();
+        }
+      }
+
+      function openAgentPopover(actor, sx, sy) {
+        state.selectedAgentTag = actor.tag;
+        const pop = $('agent-popover');
+        const latestAporte = state.currentResponse && Array.isArray(state.currentResponse.aportes)
+          ? state.currentResponse.aportes.find(a => normalizeTag(a.etiqueta) === actor.tag)
+          : null;
+
+        const snippet = latestAporte
+          ? `<div class="pop-snippet"><strong>${escapeHtml(latestAporte.titular)}</strong><br/>${escapeHtml(latestAporte.contenido)}</div>`
+          : (actor.tag === '@director' && state.currentResponse
+              ? `<div class="pop-snippet">${escapeHtml(state.currentResponse.resumen_director)}</div>`
+              : '');
+
+        pop.innerHTML = `
+          <div class="pop-head">
+            <div class="pop-identity">
+              <div class="pop-avatar" style="background:${hexToRgba(actor.color, 0.2)};color:${escapeHtml(actor.color)};">
+                ${actor.tag === '@director' ? SVG.crown : SVG.at}
+              </div>
+              <div>
+                <div class="pop-name">${escapeHtml(actor.nombre)}</div>
+                <div class="pop-tag">${escapeHtml(actor.etiqueta)}</div>
+              </div>
+            </div>
+            <button type="button" class="icon-btn" id="btn-close-pop" style="width:26px;height:26px;border-radius:8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="pop-role">${escapeHtml(actor.rol)}</div>
+          <div class="pop-meta">
+            <span style="color:var(--text-dim);">${escapeHtml(actor.sala)}</span>
+            <span class="state-badge ${statusClass(actor.status)}">${escapeHtml(actor.statusLabel)}</span>
+          </div>
+          ${snippet}
+          <div class="pop-actions">
+            <button type="button" class="btn btn-primary" id="btn-pop-tag">Etiquetar</button>
+            ${latestAporte ? '<button type="button" class="btn" id="btn-pop-read">Ver respuesta</button>' : ''}
+          </div>
+        `;
+
+        const px = Math.min(window.innerWidth - 290, Math.max(14, sx + 14));
+        const py = Math.min(window.innerHeight - 250, Math.max(90, sy - 40));
+        pop.style.left = `${px}px`;
+        pop.style.top = `${py}px`;
+        pop.classList.add('open');
+
+        $('btn-close-pop').addEventListener('click', closeAgentPopover);
+        $('btn-pop-tag').addEventListener('click', () => {
+          insertTagIntoChat(actor.tag);
+          closeAgentPopover();
+        });
+        const readBtn = $('btn-pop-read');
+        if (readBtn) {
+          readBtn.addEventListener('click', () => {
+            openDrawerTab('responses');
+            state.highlightedAgentTag = actor.tag;
+            renderDrawerContent();
+            closeAgentPopover();
+          });
+        }
+      }
+
+      function closeAgentPopover() {
+        state.selectedAgentTag = null;
+        $('agent-popover').classList.remove('open');
+      }
+
+      function statusClass(status) {
+        if (status === 'te necesita') return 'te-necesita';
+        if (status === 'alerta') return 'alerta';
+        if (status === 'listo') return 'listo';
+        if (status === 'cafe') return 'cafe';
+        return 'trabajando';
+      }
+
+      /* =========================================================================
+       * RENDERIZADO DEL PANEL LATERAL, CHIPS Y CONTADORES
+       * ========================================================================= */
+      function updateHudCounts() {
+        $('hud-active-count').textContent = String(getAllAgents().length);
+        $('hud-rooms-count').textContent = String(state.dynamicRooms.length);
+      }
+
+      function renderQuickTags() {
+        const container = $('quick-tags');
+        const tags = [
+          { tag: '@consejo', label: '@consejo', color: '#818cf8' },
+          { tag: '@director', label: '@director', color: '#38bdf8' },
+          ...FIXED_COUNCIL.map(a => ({ tag: a.etiqueta, label: a.etiqueta, color: a.color })),
+          ...state.dynamicRooms.map(r => ({ tag: getRoomTag(r), label: getRoomTag(r), color: r.color || '#22d3ee' }))
+        ];
+
+        container.innerHTML = tags.map(t => `
+          <button type="button" class="tag-chip" data-insert-tag="${escapeHtml(t.tag)}">
+            <span class="tag-chip-dot" style="background:${escapeHtml(t.color)};"></span>
+            <span>${escapeHtml(t.label)}</span>
+          </button>
+        `).join('');
+
+        container.querySelectorAll('[data-insert-tag]').forEach(btn => {
+          btn.addEventListener('click', () => insertTagIntoChat(btn.dataset.insertTag));
+        });
+      }
+
+      function renderAllUI() {
+        updateHudCounts();
+        renderQuickTags();
+        renderDrawerContent();
+      }
+
+      function openDrawerTab(tab) {
+        state.activeTab = tab;
+        document.body.classList.add('drawer-open');
+        document.querySelectorAll('.drawer-tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'responses') {
+          state.unreadCount = 0;
+          updateUnreadBadge();
+        }
+        renderDrawerContent();
+        if (window.innerWidth > 900) fitCameraToOffice();
+      }
+
+      function updateUnreadBadge() {
+        const badge = $('unread-badge');
+        if (state.unreadCount > 0 && (!document.body.classList.contains('drawer-open') || state.activeTab !== 'responses')) {
+          badge.style.display = 'grid';
+          badge.textContent = String(state.unreadCount);
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      function renderDrawerContent() {
+        const body = $('drawer-body');
+        if (state.activeTab === 'responses') {
+          renderResponsesTab(body);
+        } else if (state.activeTab === 'rooms') {
+          renderRoomsTab(body);
+        } else {
+          renderHistoryTab(body);
+        }
+      }
+
+      function renderResponsesTab(container) {
+        let html = '';
+
+        if (state.inFlight) {
+          html += `
+            <div class="loading-card">
+              <div class="spinner"></div>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#e0f2fe;">Deliberando en una sola llamada...</div>
+                <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Convocados: ${escapeHtml(state.inFlightTags.join(' '))}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (!state.currentResponse) {
+          html += `
+            <div class="empty-state">
+              ${SVG.chatEmpty}
+              <p>Aún no hay deliberaciones activas. Escribe una orden abajo usando <strong>@consejo</strong>, <strong>@director</strong> o cualquier especialista.</p>
+            </div>
+          `;
+          container.innerHTML = html;
+          return;
+        }
+
+        const resp = state.currentResponse;
+        const steps = Array.isArray(resp.siguientes_pasos) ? resp.siguientes_pasos : [];
+        const respKey = state.currentTimestamp || 'latest';
+
+        html += `
+          <div class="director-card">
+            <div class="director-card-head">
+              <span class="director-label">${SVG.crown}<span>Resumen del Director</span></span>
+              <span style="font-family:var(--font-mono);font-size:10px;color:#94a3b8;">${escapeHtml(formatTime(state.currentTimestamp))}</span>
+            </div>
+            ${state.currentPrompt ? `<div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;font-style:italic;">"${escapeHtml(state.currentPrompt)}"</div>` : ''}
+            <div class="director-summary">${escapeHtml(resp.resumen_director || '')}</div>
+            <div class="verdict-box">
+              <span>Veredicto</span>
+              ${escapeHtml(resp.veredicto || '')}
+            </div>
+            ${steps.length ? `
+              <div class="steps-box">
+                <div class="steps-title">Siguientes pasos</div>
+                ${steps.map((s, idx) => {
+                  const ck = `${respKey}::${idx}`;
+                  const checked = !!state.checklistDone[ck];
+                  return `
+                    <label class="step-item ${checked ? 'done' : ''}">
+                      <input type="checkbox" data-check-key="${escapeHtml(ck)}" ${checked ? 'checked' : ''} />
+                      <span>${escapeHtml(s)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        const aportes = Array.isArray(resp.aportes) ? resp.aportes : [];
+        aportes.forEach(ap => {
+          const ag = getAgentByTag(ap.etiqueta);
+          const color = ap.color || (ag ? ag.color : '#38bdf8');
+          const initials = (ap.nombre || 'AG').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+          const stLabel = ap.estado || 'listo';
+          const isHl = state.highlightedAgentTag === normalizeTag(ap.etiqueta);
+          const pts = Array.isArray(ap.puntos) ? ap.puntos : [];
+
+          html += `
+            <article class="agent-card ${isHl ? 'highlighted' : ''}" style="border-left-color:${escapeHtml(color)};">
+              <div class="agent-card-head">
+                <div class="agent-card-id">
+                  <div class="agent-mini-avatar" style="background:${hexToRgba(color, 0.2)};color:${escapeHtml(color)};border:1px solid ${hexToRgba(color, 0.42)};">
+                    ${escapeHtml(initials)}
+                  </div>
+                  <div>
+                    <div class="agent-card-name">${escapeHtml(ap.nombre)}</div>
+                    <div class="agent-card-sub">${escapeHtml(ap.etiqueta)} · ${escapeHtml(ap.sala || '')}</div>
+                  </div>
+                </div>
+                <span class="state-badge ${statusClass(stLabel)}">${escapeHtml(stLabel)}</span>
+              </div>
+              <div class="agent-card-headline">${escapeHtml(ap.titular || '')}</div>
+              <div class="agent-card-body">${escapeHtml(ap.contenido || '')}</div>
+              ${pts.length ? `<ul class="agent-card-points">${pts.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
+              <div class="agent-card-foot">
+                <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--text-dim);text-transform:uppercase;">Prioridad: ${escapeHtml(ap.prioridad || 'media')}</span>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="tiny-btn" data-locate-agent="${escapeHtml(ap.etiqueta)}">${SVG.locate}<span>Ubicar</span></button>
+                  <button type="button" class="tiny-btn" data-reply-agent="${escapeHtml(ap.etiqueta)}">${SVG.at}<span>Responder</span></button>
+                </div>
+              </div>
+            </article>
+          `;
+        });
+
+        container.innerHTML = html;
+
+        container.querySelectorAll('[data-check-key]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            state.checklistDone[cb.dataset.checkKey] = cb.checked;
+            localStorage.setItem(STORAGE_KEYS.CHECKLIST, JSON.stringify(state.checklistDone));
+            cb.closest('.step-item').classList.toggle('done', cb.checked);
+          });
+        });
+
+        container.querySelectorAll('[data-locate-agent]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const actor = state.actors.get(normalizeTag(btn.dataset.locateAgent));
+            if (actor) focusCameraOnWorld(actor.x, actor.y, 1.15);
+          });
+        });
+
+        container.querySelectorAll('[data-reply-agent]').forEach(btn => {
+          btn.addEventListener('click', () => insertTagIntoChat(btn.dataset.replyAgent));
+        });
+      }
+
+      function renderRoomsTab(container) {
+        let html = `
+          <div class="room-list-card" style="border-color:rgba(56,189,248,0.28);">
+            <div class="room-list-head">
+              <div class="room-list-title"><span class="dot-pulse" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span>Sala del Director</div>
+              <span class="state-badge trabajando">${SVG.lock} Fija</span>
+            </div>
+            <div class="room-members">
+              <button type="button" class="member-pill" data-insert-tag="@director">@director · Enlace Ejecutivo</button>
+            </div>
+          </div>
+
+          <div class="room-list-card" style="border-color:rgba(129,140,248,0.28);">
+            <div class="room-list-head">
+              <div class="room-list-title"><span class="dot-pulse" style="background:#818cf8;box-shadow:0 0 8px #818cf8;"></span>El Consejo</div>
+              <span class="state-badge" style="color:#c7d2fe;border-color:rgba(129,140,248,0.4);">${SVG.lock} 5 Fijos</span>
+            </div>
+            <div class="room-members">
+              ${FIXED_COUNCIL.map(a => `
+                <button type="button" class="member-pill" data-insert-tag="${escapeHtml(a.etiqueta)}">
+                  <span style="width:6px;height:6px;border-radius:50%;background:${escapeHtml(a.color)};"></span>
+                  <span>${escapeHtml(a.nombre)} (${escapeHtml(a.etiqueta)})</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="room-actions-row">
+              <button type="button" class="btn" data-insert-tag="@consejo">${SVG.at} Etiquetar @consejo</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+            <span style="font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Mesas Técnicas (${state.dynamicRooms.length})</span>
+            <button type="button" class="tiny-btn" id="drawer-btn-hire">+ Contratar</button>
+          </div>
+        `;
+
+        if (state.dynamicRooms.length === 0) {
+          html += `
+            <div class="empty-state" style="padding:24px 16px;">
+              <p>No has contratado mesas técnicas todavía. Usa <strong>+ Contratar Mesa Técnica</strong> para que la IA proponga un equipo.</p>
+            </div>
+          `;
+        } else {
+          state.dynamicRooms.forEach(room => {
+            const roomTag = getRoomTag(room);
+            const rId = room.sala_id || slugify(room.sala);
+            html += `
+              <div class="room-list-card" style="border-color:${hexToRgba(room.color || '#22d3ee', 0.34)};">
+                <div class="room-list-head">
+                  <div class="room-list-title">
+                    <span class="dot-pulse" style="background:${escapeHtml(room.color || '#22d3ee')};box-shadow:0 0 8px ${escapeHtml(room.color || '#22d3ee')};"></span>
+                    <span>${escapeHtml(room.sala)}</span>
+                  </div>
+                  <span class="state-badge ${room.estado_fijo ? 'listo' : 'te-necesita'}">${room.estado_fijo ? 'Fijada' : 'Temporal'}</span>
+                </div>
+                <div class="room-members">
+                  ${(room.agentes || []).map(ag => `
+                    <button type="button" class="member-pill" data-insert-tag="${escapeHtml(ag.etiqueta)}">
+                      <span style="width:6px;height:6px;border-radius:50%;background:${escapeHtml(ag.color || '#22d3ee')};"></span>
+                      <span>${escapeHtml(ag.nombre)} (${escapeHtml(ag.etiqueta)})</span>
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="room-actions-row">
+                  <button type="button" class="btn" data-insert-tag="${escapeHtml(roomTag)}">${SVG.at} ${escapeHtml(roomTag)}</button>
+                  <button type="button" class="btn btn-emerald" data-pin-room="${escapeHtml(rId)}" ${room.estado_fijo ? 'title="Actualizar en Google Sheets"' : ''}>
+                    ${SVG.pin}<span>${room.estado_fijo ? 'Fijada' : 'Fijar al edificio'}</span>
+                  </button>
+                  <button type="button" class="btn btn-danger" data-delete-room="${escapeHtml(rId)}">
+                    ${SVG.trash}<span>Despedir mesa</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        container.innerHTML = html;
+
+        const dHire = $('drawer-btn-hire');
+        if (dHire) dHire.addEventListener('click', openHireModal);
+
+        container.querySelectorAll('[data-insert-tag]').forEach(btn => {
+          btn.addEventListener('click', () => insertTagIntoChat(btn.dataset.insertTag));
+        });
+        container.querySelectorAll('[data-pin-room]').forEach(btn => {
+          btn.addEventListener('click', () => pinDynamicRoom(btn.dataset.pinRoom));
+        });
+        container.querySelectorAll('[data-delete-room]').forEach(btn => {
+          btn.addEventListener('click', () => openDeleteConfirm(btn.dataset.deleteRoom));
+        });
+      }
+
+      function renderHistoryTab(container) {
+        if (!state.history.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              ${SVG.clock}
+              <p>El historial de deliberaciones aparecerá aquí y se sincronizará con la pestaña <strong>Historial</strong> de Google Sheets.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = state.history.map((item, idx) => `
+          <div class="history-card" data-history-idx="${idx}">
+            <div class="history-meta">
+              <span style="color:#7dd3fc;">${escapeHtml(item.destinatario || '@consejo')}</span>
+              <span>${escapeHtml(formatDateTime(item.fecha))}</span>
+            </div>
+            <div class="history-msg">${escapeHtml(item.usuario_mensaje || '')}</div>
+            <div class="history-preview">${escapeHtml((item.respuesta && item.respuesta.resumen_director) || '')}</div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-history-idx]').forEach(card => {
+          card.addEventListener('click', () => {
+            const item = state.history[Number(card.dataset.historyIdx)];
+            if (!item) return;
+            state.currentResponse = item.respuesta;
+            state.currentPrompt = item.usuario_mensaje;
+            state.currentTimestamp = item.fecha;
+            openDrawerTab('responses');
+          });
+        });
+      }
+
+      /* =========================================================================
+       * CHAT INFERIOR Y AUTOCOMPLETADO @ EN VIVO
+       * ========================================================================= */
+      const chatInput = $('chat-input');
+      const acPopup = $('autocomplete-popup');
+      const acList = $('autocomplete-list');
+      let acItems = [];
+      let acIndex = 0;
+      let acTokenRange = null;
+
+      function getMentionCatalog() {
+        const items = [
+          { tag: '@director', desc: 'Enlace Ejecutivo y Resumen Final', room: 'Director', color: '#38bdf8' },
+          { tag: '@consejo', desc: 'Convocar a los 5 asesores fijos (1 llamada)', room: 'Sala Fija', color: '#818cf8' },
+          { tag: '@todos', desc: 'Convocar Consejo + todas las Mesas Técnicas', room: 'Oficina', color: '#34d399' }
+        ];
+
+        FIXED_COUNCIL.forEach(a => items.push({ tag: a.etiqueta, desc: a.rol, room: 'El Consejo', color: a.color }));
+
+        state.dynamicRooms.forEach(r => {
+          const rt = getRoomTag(r);
+          items.push({
+            tag: rt,
+            desc: `Mesa completa (${(r.agentes || []).length} especialistas)`,
+            room: r.sala,
+            color: r.color || '#22d3ee'
+          });
+          (r.agentes || []).forEach(ag => {
+            items.push({ tag: ag.etiqueta, desc: ag.rol, room: r.sala, color: ag.color || r.color || '#22d3ee' });
+          });
+        });
+
+        return items;
+      }
+
+      function updateAutocomplete() {
+        const pos = chatInput.selectionStart;
+        const before = chatInput.value.slice(0, pos);
+        const match = before.match(/(^|\s)(@[a-z0-9_áéíóúñ-]*)$/i);
+
+        if (!match) {
+          hideAutocomplete();
+          return;
+        }
+
+        const query = removeAccents(match[2].slice(1).toLowerCase());
+        const startIdx = pos - match[2].length;
+        acTokenRange = { start: startIdx, end: pos };
+
+        acItems = getMentionCatalog().filter(item =>
+          removeAccents(item.tag.slice(1).toLowerCase()).includes(query) ||
+          removeAccents(item.desc.toLowerCase()).includes(query) ||
+          removeAccents(item.room.toLowerCase()).includes(query)
+        ).slice(0, 12);
+
+        if (!acItems.length) {
+          hideAutocomplete();
+          return;
+        }
+
+        acIndex = 0;
+        renderAutocomplete();
+        acPopup.classList.add('open');
+      }
+
+      function renderAutocomplete() {
+        acList.innerHTML = acItems.map((it, idx) => `
+          <div class="ac-item ${idx === acIndex ? 'active' : ''}" data-ac-idx="${idx}" role="option">
+            <div class="ac-left">
+              <div class="ac-dot" style="background:${hexToRgba(it.color, 0.2)};color:${escapeHtml(it.color)};">@</div>
+              <div style="min-width:0;">
+                <div class="ac-tag">${escapeHtml(it.tag)}</div>
+                <div class="ac-desc">${escapeHtml(it.desc)}</div>
+              </div>
+            </div>
+            <span class="ac-room">${escapeHtml(it.room)}</span>
+          </div>
+        `).join('');
+
+        acList.querySelectorAll('.ac-item').forEach(el => {
+          el.addEventListener('mousedown', e => {
+            e.preventDefault();
+            applyAutocompleteItem(acItems[Number(el.dataset.acIdx)]);
+          });
+        });
+      }
+
+      function applyAutocompleteItem(item) {
+        if (!item || !acTokenRange) return;
+        const val = chatInput.value;
+        const nextVal = val.slice(0, acTokenRange.start) + item.tag + ' ' + val.slice(acTokenRange.end);
+        chatInput.value = nextVal;
+        const cursor = acTokenRange.start + item.tag.length + 1;
+        chatInput.setSelectionRange(cursor, cursor);
+        chatInput.focus();
+        autoResizeTextarea();
+        hideAutocomplete();
+      }
+
+      function hideAutocomplete() {
+        acPopup.classList.remove('open');
+        acItems = [];
+        acTokenRange = null;
+      }
+
+      function insertTagIntoChat(tag) {
+        const cleanTag = tag.startsWith('@') ? tag : '@' + tag;
+        const val = chatInput.value;
+        if (!val.includes(cleanTag)) {
+          chatInput.value = (val.trim() ? val.trim() + ' ' : '') + cleanTag + ' ';
+        }
+        chatInput.focus();
+        autoResizeTextarea();
+      }
+
+      function autoResizeTextarea() {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(118, chatInput.scrollHeight) + 'px';
+      }
+
+      chatInput.addEventListener('input', () => {
+        autoResizeTextarea();
+        updateAutocomplete();
+      });
+
+      chatInput.addEventListener('keydown', e => {
+        if (acPopup.classList.contains('open')) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            acIndex = (acIndex + 1) % acItems.length;
+            renderAutocomplete();
+            return;
+          }
+          if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            acIndex = (acIndex - 1 + acItems.length) % acItems.length;
+            renderAutocomplete();
+            return;
+          }
+          if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault();
+            applyAutocompleteItem(acItems[acIndex]);
+            return;
+          }
+          if (e.key === 'Escape') {
+            hideAutocomplete();
+            return;
+          }
+        }
+
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.chat-box')) hideAutocomplete();
+      });
+
+      /* =========================================================================
+       * ENVÍO DE MENSAJE (UNA SOLA LLAMADA A GEMINI / DEMO)
+       * ========================================================================= */
+      async function sendMessage() {
+        if (state.inFlight) return;
+        const msg = chatInput.value.trim();
+        if (!msg) return;
+
+        hideAutocomplete();
+        const resolution = resolveRecipientsLocal(msg);
+        state.inFlight = true;
+        state.inFlightTags = resolution.agents.map(a => a.etiqueta);
+        state.lastInteractionTs = Date.now();
+        chatInput.value = '';
+        autoResizeTextarea();
+
+        // Activar botón de envío en modo spinner
+        const sendBtn = $('btn-send');
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border-color:rgba(255,255,255,0.28);border-top-color:#fff;"></div>';
+
+        // 1. Mover personajes convocados desde café / puestos y activar haces de energía
+        const directorActor = state.actors.get('@director');
+        if (directorActor) {
+          directorActor.status = 'trabajando';
+          directorActor.statusLabel = 'Coordinando';
+          directorActor.lastActiveTs = Date.now();
+        }
+
+        state.activeBeams = [];
+        resolution.agents.forEach((ag, idx) => {
+          const actor = state.actors.get(normalizeTag(ag.etiqueta));
+          if (actor) {
+            const isMeeting = ag.sala === 'El Consejo' && resolution.agents.length > 1;
+            recallActorToDesk(actor, isMeeting ? 'en reunión' : 'trabajando', isMeeting ? 'En reunión' : 'Trabajando');
+            if (actor.tag !== '@director') {
+              state.activeBeams.push({ tag: actor.tag, phase: idx * 0.22, alpha: 0.9 });
+            }
+          }
+        });
+
+        openDrawerTab('responses');
+        renderDrawerContent();
+
+        try {
+          let respuesta;
+          let fecha = new Date().toISOString();
+
+          if (isDemoMode()) {
+            respuesta = await simulateDemoChat(msg, resolution);
+          } else {
+            // Enviar también agentes temporales no fijados para que el backend pueda invocarlos
+            const ephemeralAgents = [];
+            state.dynamicRooms.filter(r => !r.estado_fijo).forEach(r => {
+              (r.agentes || []).forEach(ag => ephemeralAgents.push({ ...ag, sala: r.sala, sala_id: r.sala_id }));
+            });
+
+            const data = await apiPost({
+              action: 'chat',
+              message: msg,
+              recipient: resolution.label,
+              ephemeral_agents: ephemeralAgents
+            });
+            respuesta = data.respuesta;
+            fecha = data.fecha || fecha;
+          }
+
+          // 2. Actualizar resultados y estados flotantes ("te necesita" / "listo" / "alerta")
+          state.currentResponse = respuesta;
+          state.currentPrompt = msg;
+          state.currentTimestamp = fecha;
+          state.history.unshift({
+            fecha,
+            usuario_mensaje: msg,
+            destinatario: resolution.label,
+            respuesta
+          });
+          if (state.history.length > 35) state.history.length = 35;
+          saveDemoPersistence();
+
+          if (directorActor) {
+            directorActor.status = 'listo';
+            directorActor.statusLabel = 'Resumen listo';
+            directorActor.lastActiveTs = Date.now();
+          }
+
+          (respuesta.aportes || []).forEach(ap => {
+            const actor = state.actors.get(normalizeTag(ap.etiqueta));
+            if (actor) {
+              const st = (ap.estado || 'listo').toLowerCase();
+              actor.status = st;
+              actor.statusLabel = st === 'te necesita' ? 'Te necesita' : (st === 'alerta' ? 'Alerta' : 'Listo');
+              actor.lastActiveTs = Date.now();
+            }
+          });
+
+          if (!document.body.classList.contains('drawer-open') || state.activeTab !== 'responses') {
+            state.unreadCount++;
+            updateUnreadBadge();
+          }
+
+          // Mantener haces suaves por unos segundos tras responder
+          setTimeout(() => {
+            if (!state.inFlight) state.activeBeams = [];
+          }, 5500);
+
+          toast(`Respuesta lista de ${resolution.label}`, 'success', 2800);
+        } catch (err) {
+          state.activeBeams = [];
+          if (directorActor) {
+            directorActor.status = 'alerta';
+            directorActor.statusLabel = 'Error API';
+          }
+          toast(`Error al consultar: ${err.message}`, 'error', 5200);
+        } finally {
+          state.inFlight = false;
+          state.inFlightTags = [];
+          sendBtn.disabled = false;
+          sendBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+          renderDrawerContent();
+        }
+      }
+
+      /* =========================================================================
+       * GESTIÓN DE MESAS TÉCNICAS (SUGERIR / CONTRATAR / FIJAR / DESPEDIR)
+       * ========================================================================= */
+      function openHireModal() {
+        $('hire-step-1').style.display = 'flex';
+        $('hire-step-2').style.display = 'none';
+        $('btn-suggest-team').style.display = 'inline-flex';
+        $('btn-confirm-hire').style.display = 'none';
+        $('btn-hire-back').style.display = 'none';
+        $('hire-pin-wrap').style.display = 'none';
+        $('hire-error').classList.remove('show');
+        $('hire-pin-checkbox').checked = !isDemoMode();
+        state.suggestedDraft = null;
+        openModal('modal-hire');
+      }
+
+      async function requestSuggestedTeam() {
+        const topic = $('hire-topic-input').value.trim();
+        const count = Number($('hire-count-select').value || 3);
+        const errBox = $('hire-error');
+        errBox.classList.remove('show');
+
+        if (!topic) {
+          errBox.textContent = 'Escribe un tema o proyecto antes de solicitar el equipo.';
+          errBox.classList.add('show');
+          return;
+        }
+
+        const btn = $('btn-suggest-team');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner" style="width:15px;height:15px;border-color:rgba(255,255,255,0.28);border-top-color:#fff;"></div><span>Consultando IA...</span>';
+
+        try {
+          let room;
+          if (isDemoMode()) {
+            room = await simulateDemoSuggestTeam(topic, count);
+          } else {
+            const data = await apiPost({ action: 'suggest_team', topic, count });
+            room = data.room;
+          }
+
+          state.suggestedDraft = room;
+          renderSuggestedPreview();
+          $('hire-step-1').style.display = 'none';
+          $('hire-step-2').style.display = 'flex';
+          $('btn-suggest-team').style.display = 'none';
+          $('btn-confirm-hire').style.display = 'inline-flex';
+          $('btn-hire-back').style.display = 'inline-flex';
+          $('hire-pin-wrap').style.display = 'flex';
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.add('show');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg><span>Sugerir equipo</span>`;
+        }
+      }
+
+      function renderSuggestedPreview() {
+        const draft = state.suggestedDraft;
+        if (!draft) return;
+        $('preview-room-name').value = draft.sala || 'Mesa Técnica';
+        $('preview-room-color').value = /^#[0-9a-fA-F]{6}$/.test(draft.color) ? draft.color : '#22d3ee';
+
+        const list = $('suggested-agents-list');
+        list.innerHTML = (draft.agentes || []).map((ag, idx) => `
+          <div class="suggested-agent-card" data-draft-idx="${idx}">
+            <div class="suggested-row">
+              <input class="input draft-name" type="text" value="${escapeHtml(ag.nombre)}" placeholder="Nombre" />
+              <input class="input mono draft-tag tag-field" type="text" value="${escapeHtml(ag.etiqueta)}" placeholder="@etiqueta" />
+              <input class="color-input draft-color" type="color" value="${escapeHtml(/^#[0-9a-fA-F]{6}$/.test(ag.color) ? ag.color : '#22d3ee')}" />
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="input draft-role" type="text" value="${escapeHtml(ag.rol)}" placeholder="Rol del especialista" />
+              <button type="button" class="icon-btn btn-remove-draft" data-rm-idx="${idx}" style="width:36px;height:36px;flex-shrink:0;" title="Quitar agente">
+                ${SVG.trash}
+              </button>
+            </div>
+            <textarea class="textarea draft-prompt" style="min-height:54px;font-size:11.8px;" placeholder="System prompt del especialista">${escapeHtml(ag.system_prompt || '')}</textarea>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('.btn-remove-draft').forEach(btn => {
+          btn.addEventListener('click', () => {
+            syncDraftFromInputs();
+            if (draft.agentes.length <= 1) {
+              toast('La mesa necesita al menos un especialista.', 'error');
+              return;
+            }
+            draft.agentes.splice(Number(btn.dataset.rmIdx), 1);
+            renderSuggestedPreview();
+          });
+        });
+      }
+
+      function syncDraftFromInputs() {
+        const draft = state.suggestedDraft;
+        if (!draft) return;
+        draft.sala = $('preview-room-name').value.trim() || 'Mesa Técnica';
+        draft.color = $('preview-room-color').value || '#22d3ee';
+        const cards = $('suggested-agents-list').querySelectorAll('.suggested-agent-card');
+        draft.agentes = Array.from(cards).map((card, idx) => ({
+          id: (draft.agentes[idx] && draft.agentes[idx].id) || `${slugify(draft.sala)}-${idx + 1}-${Date.now().toString(36)}`,
+          sala: draft.sala,
+          sala_id: slugify(draft.sala),
+          nombre: card.querySelector('.draft-name').value.trim() || `Especialista ${idx + 1}`,
+          etiqueta: normalizeTag(card.querySelector('.draft-tag').value || card.querySelector('.draft-name').value),
+          rol: card.querySelector('.draft-role').value.trim() || 'Especialista',
+          color: card.querySelector('.draft-color').value || '#22d3ee',
+          system_prompt: card.querySelector('.draft-prompt').value.trim() || 'Especialista técnico.',
+          estado_fijo: false
+        }));
+      }
+
+      function confirmHireTeam() {
+        syncDraftFromInputs();
+        const draft = state.suggestedDraft;
+        if (!draft || !draft.agentes.length) return;
+
+        // Asegurar sala_id único
+        let baseId = slugify(draft.sala);
+        let finalId = baseId;
+        let counter = 2;
+        while (state.dynamicRooms.some(r => (r.sala_id || slugify(r.sala)) === finalId)) {
+          finalId = `${baseId}-${counter++}`;
+        }
+
+        // Evitar colisiones de @etiqueta con agentes fijos u otras mesas
+        const usedTags = new Set([
+          '@director',
+          '@consejo',
+          '@todos',
+          '@oficina',
+          ...FIXED_COUNCIL.map(a => normalizeTag(a.etiqueta))
+        ]);
+        state.dynamicRooms.forEach(r => {
+          (r.agentes || []).forEach(a => usedTags.add(normalizeTag(a.etiqueta)));
+        });
+        const uniqueAgents = draft.agentes.map(a => {
+          const baseTag = normalizeTag(a.etiqueta || a.nombre);
+          let tag = baseTag;
+          let n = 2;
+          while (usedTags.has(tag)) {
+            tag = `${baseTag}_${n++}`;
+          }
+          usedTags.add(tag);
+          return { ...a, etiqueta: tag, sala: draft.sala, sala_id: finalId, estado_fijo: false };
+        });
+
+        const newRoom = {
+          sala_id: finalId,
+          sala: draft.sala,
+          room_tag: '@mesa_' + finalId.replace(/-/g, '_'),
+          color: draft.color,
+          estado_fijo: false,
+          agentes: uniqueAgents
+        };
+
+        state.dynamicRooms.push(newRoom);
+        saveDemoPersistence();
+        rebuildOfficeLayout(true);
+        renderAllUI();
+        closeModal('modal-hire');
+
+        // Dar pulso visual a los nuevos agentes recién contratados
+        newRoom.agentes.forEach(ag => {
+          const actor = state.actors.get(normalizeTag(ag.etiqueta));
+          if (actor) {
+            actor.status = 'trabajando';
+            actor.statusLabel = 'Recién llegado';
+            actor.lastActiveTs = Date.now();
+          }
+        });
+
+        const shouldPin = $('hire-pin-checkbox').checked;
+        if (shouldPin) {
+          pinDynamicRoom(newRoom.sala_id);
+        } else {
+          toast(`Mesa "${newRoom.sala}" añadida a la oficina`, 'success');
+        }
+
+        openDrawerTab('rooms');
+      }
+
+      async function pinDynamicRoom(roomId) {
+        const room = state.dynamicRooms.find(r => (r.sala_id || slugify(r.sala)) === roomId);
+        if (!room) return;
+
+        if (isDemoMode()) {
+          room.estado_fijo = true;
+          saveDemoPersistence();
+          rebuildOfficeLayout(false);
+          renderAllUI();
+          toast(`"${room.sala}" fijada localmente (Modo Demo)`, 'success');
+          return;
+        }
+
+        try {
+          state.syncing = true;
+          updateStatusPill();
+          const data = await apiPost({ action: 'save_room', room });
+          room.estado_fijo = true;
+          if (data.room && Array.isArray(data.room.agentes)) {
+            room.agentes = data.room.agentes;
+            room.sala_id = data.room.sala_id;
+            room.room_tag = data.room.room_tag;
+          }
+          rebuildOfficeLayout(false);
+          renderAllUI();
+          toast(`Sala "${room.sala}" fijada en Google Sheets`, 'success');
+        } catch (err) {
+          toast(`No se pudo fijar la sala: ${err.message}`, 'error', 4800);
+        } finally {
+          state.syncing = false;
+          updateStatusPill();
+        }
+      }
+
+      function openDeleteConfirm(roomId) {
+        const room = state.dynamicRooms.find(r => (r.sala_id || slugify(r.sala)) === roomId);
+        if (!room) return;
+        state.pendingDeleteRoomId = roomId;
+        $('delete-confirm-text').innerHTML =
+          `¿Seguro que quieres despedir la mesa <strong>${escapeHtml(room.sala)}</strong> (${(room.agentes || []).length} agentes)? ` +
+          (room.estado_fijo && !isDemoMode()
+            ? 'También se eliminará de la pestaña <strong>Salas_y_Agentes</strong> en Google Sheets.'
+            : 'Se quitará de la vista actual de la oficina.');
+        openModal('modal-confirm-delete');
+      }
+
+      async function executeDeleteRoom() {
+        const roomId = state.pendingDeleteRoomId;
+        const idx = state.dynamicRooms.findIndex(r => (r.sala_id || slugify(r.sala)) === roomId);
+        if (idx === -1) {
+          closeModal('modal-confirm-delete');
+          return;
+        }
+        const room = state.dynamicRooms[idx];
+
+        if (!isDemoMode() && room.estado_fijo) {
+          try {
+            state.syncing = true;
+            updateStatusPill();
+            await apiPost({ action: 'delete_room', sala: room.sala, sala_id: room.sala_id });
+          } catch (err) {
+            toast(`Error al eliminar en Sheets: ${err.message}`, 'error', 4800);
+            state.syncing = false;
+            updateStatusPill();
+            return;
+          } finally {
+            state.syncing = false;
+            updateStatusPill();
+          }
+        }
+
+        state.dynamicRooms.splice(idx, 1);
+        saveDemoPersistence();
+        state.pendingDeleteRoomId = null;
+        closeModal('modal-confirm-delete');
+        rebuildOfficeLayout(true);
+        renderAllUI();
+        toast(`Mesa "${room.sala}" despedida`, 'info');
+      }
+
+      /* =========================================================================
+       * MODAL DE CONFIGURACIÓN (APPS SCRIPT URL)
+       * ========================================================================= */
+      function openSettingsModal() {
+        $('gas-url-input').value = state.gasUrl;
+        const resBox = $('conn-result');
+        resBox.classList.remove('show', 'ok', 'err');
+        openModal('modal-settings');
+      }
+
+      async function testSettingsConnection() {
+        const url = $('gas-url-input').value.trim();
+        const resBox = $('conn-result');
+        resBox.classList.remove('show', 'ok', 'err');
+
+        if (!url) {
+          resBox.className = 'conn-result show err';
+          resBox.textContent = 'Pega primero la URL /exec de tu Web App.';
+          return;
+        }
+
+        const btn = $('btn-test-conn');
+        btn.disabled = true;
+        btn.textContent = 'Probando...';
+        const t0 = performance.now();
+
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'get_state' }),
+            redirect: 'follow'
+          });
+          const data = await resp.json();
+          if (data.ok === false) throw new Error(data.error || 'Error desconocido.');
+          const ms = Math.round(performance.now() - t0);
+          resBox.className = 'conn-result show ok';
+          resBox.innerHTML =
+            `<strong>Conexión exitosa (${ms} ms)</strong><br/>` +
+            `Hoja: ${escapeHtml(data.spreadsheet_name || 'OK')} · Modelo: <code>${escapeHtml(data.model || 'gemini-2.5-flash')}</code><br/>` +
+            `GEMINI_API_KEY: ${data.api_key_configured ? 'Configurada' : '<strong>Pendiente en Script Properties</strong>'}`;
+        } catch (err) {
+          resBox.className = 'conn-result show err';
+          resBox.textContent = `Fallo al conectar: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Probar conexión';
+        }
+      }
+
+      async function saveSettingsUrl() {
+        const url = $('gas-url-input').value.trim();
+        state.gasUrl = url;
+        if (url) {
+          localStorage.setItem(STORAGE_KEYS.GAS_URL, url);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+        }
+        closeModal('modal-settings');
+        await loadInitialState();
+      }
+
+      /* =========================================================================
+       * UTILIDADES DE MODALES Y EVENTOS
+       * ========================================================================= */
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      $('btn-settings').addEventListener('click', openSettingsModal);
+      $('status-pill').addEventListener('click', openSettingsModal);
+      $('btn-test-conn').addEventListener('click', testSettingsConnection);
+      $('btn-save-url').addEventListener('click', saveSettingsUrl);
+      $('btn-clear-url').addEventListener('click', async () => {
+        $('gas-url-input').value = '';
+        await saveSettingsUrl();
+        toast('Modo Demo local activado', 'info');
+      });
+
+      $('btn-hire').addEventListener('click', openHireModal);
+      $('btn-suggest-team').addEventListener('click', requestSuggestedTeam);
+      $('btn-confirm-hire').addEventListener('click', confirmHireTeam);
+      $('btn-confirm-delete').addEventListener('click', executeDeleteRoom);
+
+      $('btn-hire-back').addEventListener('click', () => {
+        $('hire-step-1').style.display = 'flex';
+        $('hire-step-2').style.display = 'none';
+        $('btn-suggest-team').style.display = 'inline-flex';
+        $('btn-confirm-hire').style.display = 'none';
+        $('btn-hire-back').style.display = 'none';
+        $('hire-pin-wrap').style.display = 'none';
+      });
+
+      $('btn-add-specialist').addEventListener('click', () => {
+        if (!state.suggestedDraft) return;
+        syncDraftFromInputs();
+        if (state.suggestedDraft.agentes.length >= 6) {
+          toast('Máximo recomendado: 6 especialistas por mesa.', 'info');
+          return;
+        }
+        const palette = ['#22d3ee', '#34d399', '#fbbf24', '#f472b6', '#818cf8', '#fb923c'];
+        const n = state.suggestedDraft.agentes.length + 1;
+        state.suggestedDraft.agentes.push({
+          id: `custom-${Date.now().toString(36)}`,
+          sala: state.suggestedDraft.sala,
+          sala_id: slugify(state.suggestedDraft.sala),
+          nombre: `Especialista ${n}`,
+          etiqueta: `@esp_${n}`,
+          rol: 'Apoyo técnico complementario',
+          color: palette[n % palette.length],
+          system_prompt: `Apoyas al equipo de ${state.suggestedDraft.sala} con rigor técnico.`,
+          estado_fijo: false
+        });
+        renderSuggestedPreview();
+      });
+
+      document.querySelectorAll('.example-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          $('hire-topic-input').value = chip.dataset.topic;
+        });
+      });
+
+      $('btn-send').addEventListener('click', sendMessage);
+
+      $('btn-toggle-drawer').addEventListener('click', () => {
+        document.body.classList.toggle('drawer-open');
+        if (document.body.classList.contains('drawer-open') && state.activeTab === 'responses') {
+          state.unreadCount = 0;
+        }
+        updateUnreadBadge();
+        if (window.innerWidth > 900) fitCameraToOffice();
+      });
+
+      $('btn-close-drawer').addEventListener('click', () => {
+        document.body.classList.remove('drawer-open');
+        if (window.innerWidth > 900) fitCameraToOffice();
+      });
+
+      document.querySelectorAll('.drawer-tab').forEach(tabBtn => {
+        tabBtn.addEventListener('click', () => openDrawerTab(tabBtn.dataset.tab));
+      });
+
+      $('btn-zoom-in').addEventListener('click', () => {
+        camera.targetZoom = Math.min(2.25, camera.targetZoom * 1.18);
+      });
+      $('btn-zoom-out').addEventListener('click', () => {
+        camera.targetZoom = Math.max(0.4, camera.targetZoom * 0.84);
+      });
+      $('btn-fit-cam').addEventListener('click', () => fitCameraToOffice());
+
+      $('btn-coffee-break').addEventListener('click', () => {
+        let sent = 0;
+        state.actors.forEach(actor => {
+          if (actor.tag !== '@director' && actor.status !== 'trabajando' && actor.status !== 'en reunión') {
+            sendActorToCoffee(actor);
+            sent++;
+          }
+        });
+        toast(sent > 0 ? `${sent} agentes fueron a la Zona de Café` : 'El equipo está ocupado en este momento', 'info');
+      });
+
+      window.addEventListener('resize', () => fitCameraToOffice());
+
+      /* =========================================================================
+       * BUCLE PRINCIPAL DE ANIMACIÓN & ARRANQUE
+       * ========================================================================= */
+      let lastFrame = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+        lastFrame = now;
+        updateSimulation(dt);
+        renderCanvas(now);
+        requestAnimationFrame(tick);
+      }
+
+      // En pantallas móviles pequeñas, abrir el lienzo primero sin tapar toda la oficina
+      if (window.innerWidth <= 900) {
+        document.body.classList.remove('drawer-open');
+      }
+
+      loadInitialState().then(() => {
+        fitCameraToOffice(true);
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+</body>
+</html>
